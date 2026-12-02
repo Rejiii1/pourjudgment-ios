@@ -130,7 +130,7 @@ private struct JournalContent: View {
                                 Text(visibleName(s) ?? (s.pour.map { "Pour " + TastingStore.letter(of: $0) } ?? "Pour"))
                                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                                 Spacer()
-                                Text(Format.day(s.updated)).font(.caption).foregroundStyle(Theme.muted)
+                                Text(Format.day(s.lastEdited)).font(.caption).foregroundStyle(Theme.muted)
                             }
                             ForEach([NoteLine("Nose", s.nose), NoteLine("Palate", s.palate), NoteLine("Finish", s.finish)].filter { !$0.text.isEmpty }) { line in
                                 (Text(line.label + " ").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted) + Text(line.text).font(.caption).foregroundStyle(Theme.ink))

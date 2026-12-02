@@ -149,7 +149,7 @@ final class Score: NSManagedObject {
     @NSManaged var taster: Taster?
     @NSManaged var tasting: Tasting?
 
-    var updated: Date { updatedAt ?? createdAt ?? .distantPast }
+    var lastEdited: Date { updatedAt ?? createdAt ?? .distantPast }
     var tagList: [String] { Flavor.split(tags) }
     var hasScore: Bool { value > 0 }
     var hasNotes: Bool {

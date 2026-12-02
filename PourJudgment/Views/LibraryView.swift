@@ -299,7 +299,7 @@ struct MyHistory: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.tasting?.displayTitle ?? "Tasting").font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
-                            Text(Format.day(s.tasting?.when ?? s.updated)).font(.caption).foregroundStyle(Theme.muted)
+                            Text(Format.day(s.tasting?.when ?? s.lastEdited)).font(.caption).foregroundStyle(Theme.muted)
                             if let c = s.comment, !c.isEmpty { Text("“\(c)”").font(.caption.italic()).foregroundStyle(Theme.ink) }
                         }
                         Spacer()

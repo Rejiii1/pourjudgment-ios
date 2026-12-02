@@ -274,7 +274,7 @@ enum TastingStore {
 
     /// A taster's score for a pour. If two phones both made one, the newest wins.
     static func score(of taster: Taster, for pour: Pour) -> Score? {
-        (taster.scores ?? []).filter { $0.pour == pour }.max { $0.updated < $1.updated }
+        (taster.scores ?? []).filter { $0.pour == pour }.max { $0.lastEdited < $1.lastEdited }
     }
 
     static func scoreOrNew(of taster: Taster, for pour: Pour, persistence: Persistence) -> Score {
