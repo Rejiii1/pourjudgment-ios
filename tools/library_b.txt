@@ -1,0 +1,66 @@
+# id|name|producer|style|proof|age|mashbill|price|availability|state|nose|palate|finish|about
+bulleit|Bulleit Bourbon|Diageo|Bourbon|90||High rye (68/28/4)|30|Shelf|KY|Rye spice, maple, oak|Pepper, vanilla, nutmeg|Short and dry|High rye recipe, now distilled at Bulleit's own Shelbyville distillery.
+bulleit-10|Bulleit 10 Year|Diageo|Bourbon|91.2|10|High rye (68/28/4)|45|Shelf|KY|Toasted oak, caramel, dried fruit|Spice, toffee, leather|Medium, dry oak|Ten years on the high-rye Bulleit recipe.
+blade-and-bow|Blade and Bow|Diageo|Bourbon|91||Blend|50|Shelf|KY|Apricot, honey, vanilla|Caramel, citrus, light spice|Medium|Includes some whiskey from the Stitzel-Weller solera.
+i-w-harper|I.W. Harper|Diageo|Bourbon|82||Low rye|30|Shelf|KY|Honey, caramel, vanilla|Sweet corn, light oak|Short|A historic brand revived in 2015.
+angels-envy|Angel's Envy|Angel's Envy|Bourbon|86.6||Low rye|50|Shelf|KY|Raisin, maple, toasted nuts|Dried fruit, caramel, vanilla|Medium, sweet|Finished in ruby port barrels.
+angels-envy-cask-strength|Angel's Envy Cask Strength|Angel's Envy|Bourbon|120v||Low rye|250|Allocated|KY|Dark fruit, maple, chocolate|Port wine, caramel, cinnamon|Very long|An annual cask-strength release of the port-finished bourbon.
+michters-us1|Michter's US*1 Small Batch Bourbon|Michter's|Bourbon|91.4||Undisclosed|45|Shelf|KY|Caramel, vanilla, stone fruit|Butterscotch, toasted oak, light spice|Medium, smooth|Charred barrels are toasted first, then charred.
+michters-10|Michter's 10 Year Bourbon|Michter's|Bourbon|94.4|10|Undisclosed|150|Allocated|KY|Dark caramel, cherry, old oak|Toffee, baking spice, leather|Long|Single barrel, released in small spring batches.
+michters-rye|Michter's US*1 Single Barrel Rye|Michter's|Rye|84.8||Rye|45|Shelf|KY|Citrus, pepper, butterscotch|Rye spice, caramel, cinnamon|Medium, peppery|A softer rye at a lower proof.
+rittenhouse|Rittenhouse Rye Bottled in Bond|Heaven Hill|Rye|100|4|Barely legal rye (51/35/14)|30|Shelf|KY|Cocoa, cinnamon, caramel|Rye spice, toffee, orange|Medium, peppery|Bartenders' favorite cocktail rye.
+pikesville|Pikesville Rye|Heaven Hill|Rye|110|6|Barely legal rye (51/35/14)|55|Shelf|KY|Honey, clove, dark fruit|Rye spice, cocoa, toffee|Long and warm|A Maryland rye brand now made in Kentucky.
+smooth-ambler|Smooth Ambler Old Scout|Smooth Ambler|Bourbon|99||High rye (sourced)|45|Shelf|WV|Orange, cinnamon, caramel|Rye spice, honey, oak|Medium|Sourced from MGP in Indiana and bottled in West Virginia.
+new-riff-bib|New Riff Bottled in Bond|New Riff|Bourbon|100|4|High rye (65/30/5)|40|Shelf|KY|Rye spice, honey, orange|Cinnamon, caramel, pepper|Medium, spicy|Every New Riff release is bonded or barrel proof and non-chill filtered.
+new-riff-single-barrel|New Riff Single Barrel|New Riff|Bourbon|110v||High rye (65/30/5)|50|Shelf|KY|Cherry, rye bread, cinnamon|Dark caramel, spice, cocoa|Long|Barrel proof single barrels, popular as store picks.
+wilderness-trail-bib|Wilderness Trail Bottled in Bond|Wilderness Trail|Wheated Bourbon|100|5|Wheated (64/24/12)|50|Shelf|KY|Honey, baked bread, cinnamon|Toffee, vanilla, soft spice|Medium, buttery|Sweet mash process (no backset), which is unusual in Kentucky.
+wilderness-trail-hr|Wilderness Trail High Rye Single Barrel|Wilderness Trail|Bourbon|110v||High rye (64/24/12)|60|Shelf|KY|Cinnamon, orange, caramel|Spice, cocoa, honey|Long|Barrel proof, entry proof 110.
+bardstown-discovery|Bardstown Bourbon Co. Discovery|Bardstown Bourbon Co.|Bourbon|115v||Blend|130|Limited|KY|Dark fruit, toasted nuts, oak|Varies: toffee, cocoa, spice|Long|A blend of sourced whiskeys of different ages and mash bills.
+jefferson-reserve|Jefferson's Reserve|Jefferson's|Bourbon|90.2||Blend|50|Shelf|KY|Vanilla, honey, citrus|Caramel, light spice|Medium|A very small batch blend of older barrels.
+jefferson-ocean|Jefferson's Ocean Aged at Sea|Jefferson's|Bourbon|90||Blend|80|Shelf|KY|Salt air, caramel, dried fruit|Brine, toffee, dark sugar|Medium, savory|Barrels spend months at sea, sloshing across the equator.
+belle-meade|Belle Meade Bourbon|Nelson's Green Brier|Bourbon|90.4||High rye (sourced)|35|Shelf|TN|Orange, honey, spice|Caramel, rye spice, pepper|Medium|A revived Nashville brand from before Prohibition.
+penelope-rio|Penelope Rio|Penelope|Bourbon|95||Four grain|55|Shelf|IN|Honey, cinnamon, tropical wood|Sweet spice, vanilla, dried fruit|Medium, sweet|Finished with amburana wood and honey casks.
+redwood-empire|Redwood Empire Pipe Dream|Redwood Empire|Bourbon|100||Blend|40|Shelf|CA|Honey, apricot, toasted oak|Caramel, vanilla, citrus|Medium|Sourced and own-distilled bourbon from Sonoma County, California.
+redwood-empire-armstrong|Redwood Empire Colonel Armstrong|Redwood Empire|Wheated Bourbon|94||30% wheat|70|Limited|CA|Honey, toasted bread, orange|Soft wheat, caramel, vanilla|Medium|A wheated bourbon from California, named for a redwood grove.
+willett-pot-still|Willett Pot Still Reserve|Willett|Bourbon|94||Undisclosed|45|Shelf|KY|Citrus, honey, vanilla|Caramel, light spice|Short to medium|Known for its pot-still-shaped bottle.
+willett-family-estate|Willett Family Estate Single Barrel|Willett|Bourbon|120v||Varies|200|Allocated|KY|Dark fruit, dill, old oak|Varies: rich caramel, spice|Very long|Purple-top single barrels, age and proof vary.
+noahs-mill|Noah's Mill|Willett|Bourbon|114.3||Blend|60|Shelf|KY|Dark fruit, leather, oak|Molasses, spice, dried cherry|Long|A high-proof small batch blend.
+rowans-creek|Rowan's Creek|Willett|Bourbon|100.1||Blend|45|Shelf|KY|Caramel, citrus, oak|Toffee, spice, vanilla|Medium|Named for the creek that runs through the Willett distillery.
+old-ezra-7|Ezra Brooks Old Ezra 7 Year Barrel Strength|Lux Row|Bourbon|117|7|Low rye|40|Shelf|KY|Caramel, cherry, cinnamon|Toffee, dark fruit, pepper|Long|A strong value at barrel strength with an age statement.
+rebel-100|Rebel 100|Lux Row|Wheated Bourbon|100||Wheated|20|Shelf|KY|Honey, caramel, bread|Toffee, wheat, cinnamon|Medium|Formerly Rebel Yell. A budget wheater.
+blood-oath|Blood Oath|Lux Row|Bourbon|98.6||Blend|100|Limited|KY|Varies by Pact|Varies by Pact|Long|An annual blend ("Pact") of three bourbons, one finished in wine or spirit casks.
+david-nicholson|David Nicholson Reserve|Lux Row|Bourbon|100||High rye|35|Shelf|KY|Caramel, cinnamon, orange|Toffee, rye spice, pepper|Medium|The high-rye sibling of David Nicholson 1843, which is wheated.
+uncle-nearest-1856|Uncle Nearest 1856|Uncle Nearest|Tennessee Whiskey|100||Undisclosed|60|Shelf|TN|Caramel, vanilla, honey|Butterscotch, light spice|Medium, smooth|Honors Nathan "Nearest" Green, the formerly enslaved distiller who taught Jack Daniel.
+uncle-nearest-1884|Uncle Nearest 1884|Uncle Nearest|Tennessee Whiskey|93||Undisclosed|40|Shelf|TN|Honey, vanilla, light fruit|Caramel, cinnamon|Short to medium|The small-batch version of Uncle Nearest.
+garrison-brothers|Garrison Brothers Small Batch|Garrison Brothers|Bourbon|94||Undisclosed|90|Shelf|TX|Dark caramel, cornbread, cocoa|Brown sugar, toffee, spice|Long, warm|Made in the Texas Hill Country, where the heat ages whiskey fast.
+balcones-pot-still|Balcones Pot Still Bourbon|Balcones|Bourbon|92||Blue corn|40|Shelf|TX|Roasted corn, honey, cinnamon|Caramel, toasted nuts, oak|Medium|Made from Texas-grown corn in Waco.
+woodinville|Woodinville Straight Bourbon|Woodinville|Bourbon|90|5|Undisclosed|40|Shelf|WA|Caramel, vanilla, cinnamon|Brown sugar, toffee, oak|Medium|Grain grown in Washington state.
+woodinville-port|Woodinville Port Cask Finished|Woodinville|Bourbon|90||Undisclosed|55|Shelf|WA|Raisin, dark fruit, chocolate|Port, caramel, spice|Medium, sweet|Finished in port casks.
+frey-ranch|Frey Ranch Straight Bourbon|Frey Ranch|Bourbon|90||Four grain|50|Shelf|NV|Cinnamon, orange, honey|Caramel, spice, citrus|Medium|Grain grown on the distillery's own Nevada farm.
+still-austin|Still Austin The Musician|Still Austin|Bourbon|98||Texas grain|45|Shelf|TX|Fruit, cinnamon, caramel|Honey, spice, vanilla|Medium|Grain-to-glass from Texas grain.
+peerless|Peerless Small Batch|Kentucky Peerless|Bourbon|108v||Undisclosed|70|Limited|KY|Apricot, honey, cinnamon|Toffee, fruit, pepper|Long|Sweet mash process, barrel proof.
+old-elk|Old Elk Bourbon|Old Elk|Bourbon|88||High malt|40|Shelf|CO|Malt, honey, vanilla|Caramel, chocolate|Medium|Uses a high malted barley mash bill.
+stranahans|Stranahan's Original|Stranahan's|American Whiskey|94||100% malted barley|55|Shelf|CO|Malt, honey, chocolate|Caramel, toasted grain, cinnamon|Medium|An American single malt, included because it shows up at a lot of bourbon tastings.
+whistlepig-10|WhistlePig 10 Year Rye|WhistlePig|Rye|100|10|100% rye|80|Shelf|VT|Mint, clove, caramel|Rye spice, butterscotch, orange|Long, peppery|Bottled in Vermont from Canadian rye.
+high-west-double-rye|High West Double Rye|High West|Rye|92||Blend of two ryes|35|Shelf|UT|Mint, pine, cinnamon|Rye spice, honey, citrus|Medium|A blend of a young and an older rye.
+high-west-american-prairie|High West American Prairie|High West|Bourbon|92||Blend|35|Shelf|UT|Honey, caramel, nutmeg|Vanilla, sweet corn, spice|Medium|A blend of straight bourbons, with a portion of profits going to the American Prairie project.
+lost-lantern|Lost Lantern|Lost Lantern|Bourbon|110v||Varies|80|Limited|VT|Varies|Varies|Long|An independent bottler of American craft whiskey.
+barrell-bourbon|Barrell Bourbon (batch)|Barrell Craft Spirits|Bourbon|115v||Blend|90|Shelf|KY|Varies: dark fruit, spice, oak|Varies|Long|Barrel proof blends of sourced bourbon from several states, released in numbered batches.
+barrell-seagrass|Barrell Seagrass|Barrell Craft Spirits|Rye|118v||Rye blend|90|Shelf|KY|Brine, apricot, mint|Tropical fruit, spice|Long|Rye finished in Martinique rum, madeira and apricot brandy casks.
+heaven-hill-grain-to-glass|Heaven Hill Grain to Glass|Heaven Hill|Bourbon|108v|6|Heirloom grains|100|Limited|KY|Cornbread, caramel, cinnamon|Toffee, grain, spice|Long|Made from heirloom grains grown for the distillery.
+eagle-rare-17|Eagle Rare 17 Year|Buffalo Trace|Bourbon|101|17|Low rye (BT Mash #1)|130|Allocated|KY|Old oak, leather, dried cherry|Toffee, tobacco, dark chocolate|Very long|The oldest member of the Buffalo Trace Antique Collection's standard lineup.
+william-larue-weller|William Larue Weller|Buffalo Trace|Wheated Bourbon|130v|12|Wheated|130|Allocated|KY|Dark caramel, cherry, maple|Thick toffee, honey, cinnamon|Endless|The barrel-proof wheater of the Antique Collection.
+old-forester-statesman|Old Forester Statesman|Brown-Forman|Bourbon|95||High rye (72/18/10)|55|Shelf|KY|Cherry, caramel, spice|Toffee, citrus, oak|Medium|Made for a spy movie tie-in and kept on the shelf.
+jim-beam-black|Jim Beam Black|Jim Beam|Bourbon|86||Low rye (Beam ~77/13/10)|25|Shelf|KY|Caramel, vanilla, oak|Toffee, nuts, sweet corn|Medium|Extra-aged Beam.
+knob-creek-rye|Knob Creek Rye|Jim Beam|Rye|100||Rye|35|Shelf|KY|Spice, vanilla, oak|Pepper, caramel, cinnamon|Medium|A sturdy cocktail rye at 100 proof.
+woodford-masters|Woodford Reserve Master's Collection|Brown-Forman|Bourbon|90v||Varies|130|Limited|KY|Varies by edition|Varies|Long|An experimental annual release.
+coopers-craft|Coopers' Craft|Brown-Forman|Bourbon|82.2||Undisclosed|25|Shelf|KY|Vanilla, caramel, toasted oak|Brown sugar, light spice|Short|Named for the barrel-makers. Filtered through beech and birch charcoal.
+early-times-bib|Early Times Bottled in Bond|Sazerac|Bourbon|100|4|Undisclosed|25|Shelf|KY|Caramel, apple, vanilla|Toffee, cinnamon, corn|Medium|A one-liter bonded value bourbon.
+kentucky-owl|Kentucky Owl Confiscated|Kentucky Owl|Bourbon|96.4||Blend|90|Shelf|KY|Honey, cherry, toasted nuts|Caramel, spice, vanilla|Medium|Named for a brand whose whiskey was confiscated during Prohibition.
+yellowstone-select|Yellowstone Select|Limestone Branch|Bourbon|93||Blend|40|Shelf|KY|Caramel, honey, citrus|Vanilla, spice, oak|Medium|Revived by descendants of the Beam family.
+remus-repeal|Remus Repeal Reserve|MGP|Bourbon|100||High rye blend|90|Limited|IN|Dried fruit, spice, oak|Caramel, rye spice, cocoa|Long|An annual blend of older MGP bourbons.
+george-remus|George Remus|MGP|Bourbon|94||High rye blend|45|Shelf|IN|Caramel, spice, toasted oak|Butterscotch, rye spice|Medium|Named after the Prohibition-era "king of the bootleggers".
+old-carter|Old Carter Small Batch|Old Carter|Bourbon|115v||Varies|150|Limited|KY|Varies: dark fruit, oak|Varies|Long|Tiny batches of sourced barrels from a family company.
+traveller|The Traveller|Buffalo Trace|American Whiskey|90||Blend|40|Shelf|KY|Caramel, vanilla, toffee|Toffee, oak, honey|Short|A collaboration with a country music star, a blend of whiskeys.
+eh-taylor-rye|E.H. Taylor Straight Rye|Buffalo Trace|Rye|100|4|Rye and barley (no corn)|50|Allocated|KY|Pumpernickel, clove, citrus|Rye spice, caramel, pepper|Long|Bottled in Bond and made with just rye and malted barley.
+eh-taylor-four-grain|E.H. Taylor Four Grain|Buffalo Trace|Bourbon|100|12|Four grain|90|Allocated|KY|Honey, bread, oak|Caramel, spice, toasted grain|Long|Bottled in Bond with corn, rye, wheat and barley.
