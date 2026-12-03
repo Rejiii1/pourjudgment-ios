@@ -34,7 +34,7 @@ struct ResultsSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Eyebrow("Biggest fight")
                     Text(ctx.label(p)).font(Theme.display(18)).foregroundStyle(Theme.ink)
-                    Text("\(ctx.name(fight.high.tasterID)) gave it \(fight.high.value), \(ctx.name(fight.low.tasterID)) gave it \(fight.low.value).")
+                    Text("\(ctx.name(fight.high.tasterID)) gave it \(Format.rating(fight.high.value)), \(ctx.name(fight.low.tasterID)) gave it \(Format.rating(fight.low.value)).")
                         .font(.subheadline).foregroundStyle(Theme.muted)
                 }
                 .card()

@@ -12,7 +12,7 @@ final class ResultsTests: XCTestCase {
         (0..<n).map { PourFact(id: "p\($0)", index: $0, name: "Bottle \($0)", bottleID: "bottle-\($0)", proof: Double(90 + $0 * 10)) }
     }
 
-    func s(_ t: String, _ p: String, _ v: Int, water: Bool = false, notes: Bool = false) -> ScoreFact {
+    func s(_ t: String, _ p: String, _ v: Double, water: Bool = false, notes: Bool = false) -> ScoreFact {
         ScoreFact(tasterID: t, pourID: p, value: v, water: water, hasNotes: notes)
     }
 
@@ -186,9 +186,12 @@ final class FormatAndLibraryTests: XCTestCase {
         XCTAssertEqual(Format.ordinal(12), "12th")
         XCTAssertEqual(Format.ordinal(23), "23rd")
         XCTAssertEqual(Format.names(["A", "B", "C"]), "A, B & C")
-        XCTAssertEqual(Format.scoreWord(10, scale: 10), "Top shelf")
-        XCTAssertEqual(Format.scoreWord(1, scale: 10), "Not for me")
-        XCTAssertEqual(Format.scoreWord(3, scale: 5), "Solid")
+        XCTAssertEqual(Format.scoreWord(10), "Perfect")
+        XCTAssertEqual(Format.scoreWord(1), "Disgusting")
+        XCTAssertEqual(Format.scoreWord(7.5), "Great")
+        XCTAssertEqual(Format.scoreWord(3, scale: 5), "Good (average)")
+        XCTAssertEqual(Format.rating(7.5), "7.5")
+        XCTAssertEqual(Format.rating(8), "8")
     }
 
     func testFlavorTags() {

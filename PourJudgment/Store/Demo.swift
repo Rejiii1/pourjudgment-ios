@@ -52,7 +52,7 @@ enum Demo {
             for (pi, pour) in d.sortedPours.enumerated() {
                 let v = max(1, min(5, base[pi] + Int(rng.next() % 3) - 1 - (ti == 2 ? 1 : 0)))
                 TastingStore.edit(t, pour, persistence: p) { s in
-                    s.value = Int64(v)
+                    s.value = d.raw(min(10, max(1, Double(v * 2) - (rng.next() % 3 == 0 ? 0.5 : 0))))
                     s.tags = Flavor.join(Array(Flavor.all.shuffledDeterministic(&rng).prefix(2)))
                     if pi == 4 { s.water = ti != 1 }
                     if (pi + ti) % 3 == 0 { s.comment = comments[(pi + ti) % comments.count] }
@@ -64,6 +64,7 @@ enum Demo {
             TastingStore.setVote(.surprise, pourID: pours[1].key, for: t, context: p.context)
             TastingStore.setVote(.crowd, pourID: pours[ti == 3 ? 0 : 2].key, for: t, context: p.context)
         }
+        if let stagg = d.sortedPours.first(where: { ($0.name ?? "").contains("Stagg") }) { stagg.batch = "23C" }
         TastingStore.setPhase(.revealed, of: d, context: p.context)
 
         // Tonight's blind tasting, mid-pour.
@@ -82,7 +83,8 @@ enum Demo {
         for (ti, taster) in people.enumerated() {
             for (pi, pour) in pours.enumerated() where pi < 2 || (pi == 2 && ti < 3) {
                 TastingStore.edit(taster, pour, persistence: p) { s in
-                    s.value = Int64(max(1, min(5, [4, 3, 5, 2][pi] + Int(rng.next() % 3) - 1)))
+                    let v = max(1, min(5, [4, 3, 5, 2][pi] + Int(rng.next() % 3) - 1))
+                    s.value = t.raw(min(10, max(1, Double(v * 2) - (rng.next() % 2 == 0 ? 0.5 : 0))))
                     s.tags = Flavor.join(Array(Flavor.all.shuffledDeterministic(&rng).prefix(3)))
                     s.guess = pi == 0 ? (ti % 2 == 0 ? "Blanton's Original Single Barrel" : "Elmer T. Lee") : ""
                     s.guessProof = pi == 0 ? [93, 90, 100, 93, 95][ti] : 0
@@ -101,7 +103,8 @@ enum Demo {
         let custom = Bottle(id: "", name: "Store Pick Single Barrel", producer: "Sample Distillery", style: "Bourbon", proof: 116.4,
                             proofVaries: false, age: 9, mashBill: "High rye", price: 70, availability: "", state: "KY",
                             nose: "Cherry, cinnamon, old oak", palate: "Dark caramel, clove, cocoa", finish: "Long and peppery",
-                            about: "Picked by a local shop's whiskey club.", isCustom: true)
+                            about: "Picked by a local shop's whiskey club.", isCustom: true,
+                            pick: "Sample Liquor", barrel: "42")
         TastingStore.saveCustom(custom, editing: nil, photo: nil, persistence: p)
         for id in ["weller-antique-107", "four-roses-single-barrel", "wild-turkey-rare-breed"] {
             TastingStore.updateMark(id, persistence: p) { $0.onShelf = true }

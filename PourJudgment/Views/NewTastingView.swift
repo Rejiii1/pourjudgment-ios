@@ -92,14 +92,6 @@ struct NewTastingView: View {
                                 }
                             }
                         }
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Score out of").font(.body.weight(.medium))
-                            Picker("Score out of", selection: $draft.scale) {
-                                Text("5").tag(5)
-                                Text("10").tag(10)
-                            }
-                            .pickerStyle(.segmented)
-                        }
                     }
                     .tint(Theme.amber)
                     .card()

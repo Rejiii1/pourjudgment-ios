@@ -66,8 +66,8 @@ struct RankAndVote: View {
             Text("\(i + 1)").font(Theme.display(20)).foregroundStyle(Theme.medal(i + 1)).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(ctx.label(p)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                if let v = score?.value, v > 0 {
-                    Text("You gave it \(v)/\(ctx.tasting.scale)").font(.caption).foregroundStyle(Theme.muted)
+                if let v = score?.rating, v > 0 {
+                    Text("You gave it \(Format.rating(v)) · \(Format.scoreWord(v, scale: ctx.tasting.scale))").font(.caption).foregroundStyle(Theme.muted)
                 }
             }
             Spacer()

@@ -303,7 +303,7 @@ struct MyHistory: View {
                             if let c = s.comment, !c.isEmpty { Text("“\(c)”").font(.caption.italic()).foregroundStyle(Theme.ink) }
                         }
                         Spacer()
-                        Text("\(s.value)/\(s.tasting?.scale ?? 5)").font(Theme.display(18)).foregroundStyle(Theme.amber)
+                        Text("\(Format.rating(s.rating))/\(s.tasting?.scale ?? 10)").font(Theme.display(18)).foregroundStyle(Theme.amber)
                     }
                 }
             }

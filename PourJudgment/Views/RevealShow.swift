@@ -119,7 +119,7 @@ struct RevealShow: View {
                         if s.place == 1 { Image(systemName: "trophy.fill").font(.system(size: 40)).foregroundStyle(Theme.gold) }
                         Text(pour?.displayName ?? s.stats.pour.name).font(Theme.display(30)).foregroundStyle(cream)
                             .multilineTextAlignment(.center).minimumScaleFactor(0.6)
-                        Text([pour?.producer ?? "", pour?.proofValue.map { Format.proof($0) } ?? "", Format.price(pour?.price)]
+                        Text([pour?.producer ?? "", pour?.proofValue.map { Format.proof($0) } ?? "", Format.price(pour?.price), pour?.releaseLine ?? ""]
                             .filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.subheadline).foregroundStyle(dim).multilineTextAlignment(.center)
                         HStack(spacing: 22) {

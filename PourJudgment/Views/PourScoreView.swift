@@ -12,20 +12,38 @@ struct PourPager: View {
     let startIndex: Int
     let actingKey: String?
     let peek: Bool
-    @State private var index = 0
+    @State private var page: Int?
+    /// True while a finger is on a score slider, so the pages hold still.
+    @State private var sliding = false
+
+    private var index: Int { page ?? startIndex }
 
     var body: some View {
         let _ = nav.revision
         let ctx = TastingContext(tasting: tasting, memberID: identity.userID, actingKey: actingKey, peek: peek,
                                  shared: persistence.isInSharedStore(tasting), canEdit: persistence.canEdit(tasting))
         NavigationStack {
-            TabView(selection: $index) {
-                ForEach(Array(ctx.pours.enumerated()), id: \.element.objectID) { i, p in
-                    PourScoreView(pour: p, ctx: ctx)
-                        .tag(i)
+            ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(Array(ctx.pours.enumerated()), id: \.element.objectID) { i, p in
+                        PourScoreView(pour: p, ctx: ctx)
+                            .containerRelativeFrame(.horizontal)
+                            .id(i)
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .scrollDisabled(sliding)
+            .environment(\.pagerLock, PagerLock { sliding = $0 })
+            .onAppear {
+                proxy.scrollTo(startIndex)
+                page = startIndex
+            }
+            }
             .paperBackground()
             .navigationTitle(ctx.pours.indices.contains(index) ? ctx.label(ctx.pours[index]) : "")
             .navigationBarTitleDisplayMode(.inline)
@@ -34,7 +52,7 @@ struct PourPager: View {
                     Button("Done") { dismiss() }.bold()
                 }
                 ToolbarItem(placement: .principal) {
-                    PourDots(ctx: ctx, index: $index)
+                    PourDots(ctx: ctx, index: Binding(get: { index }, set: { page = $0 }))
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -44,7 +62,23 @@ struct PourPager: View {
                 }
             }
         }
-        .onAppear { index = startIndex }
+    }
+}
+
+/// Lets a slider stop the pour pages from paging while it's being dragged.
+struct PagerLock {
+    var set: (Bool) -> Void = { _ in }
+    init(_ set: @escaping (Bool) -> Void = { _ in }) { self.set = set }
+}
+
+private struct PagerLockKey: EnvironmentKey {
+    static let defaultValue = PagerLock()
+}
+
+extension EnvironmentValues {
+    var pagerLock: PagerLock {
+        get { self[PagerLockKey.self] }
+        set { self[PagerLockKey.self] = newValue }
     }
 }
 
@@ -81,14 +115,14 @@ struct PourScoreView: View {
 
     var body: some View {
         let hidden = ctx.hidden(pour)
-        let revealed = ctx.facts.isRevealed(pour.key)
         let score = ctx.acting.flatMap { TastingStore.score(of: $0, for: pour) }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PourHeader(pour: pour, ctx: ctx, hidden: hidden)
                 if ctx.isHost { HostPourControls(pour: pour, ctx: ctx) }
                 if let acting = ctx.acting {
-                    ScorePad(pour: pour, taster: acting, ctx: ctx, score: score, locked: revealed && (score?.value ?? 0) > 0)
+                    ScorePad(pour: pour, taster: acting, ctx: ctx, score: score)
+                        .id(pour.objectID)
                     NotesEditor(pour: pour, taster: acting, score: score, hidden: hidden, ctx: ctx)
                 } else {
                     Text(ctx.canEdit ? "Join the tasting to score." : "You can look but not score in this tasting.")
@@ -124,7 +158,7 @@ struct PourHeader: View {
                     Text("Blind. Trust your nose.").font(.subheadline).foregroundStyle(Theme.muted)
                 } else {
                     let facts = [pour.producer ?? "", pour.proofValue.map { Format.proof($0) } ?? "",
-                                 pour.ageValue.map { Format.age($0) } ?? "", Format.price(pour.price)].filter { !$0.isEmpty }
+                                 pour.ageValue.map { Format.age($0) } ?? "", Format.price(pour.price), pour.releaseLine].filter { !$0.isEmpty }
                     if !facts.isEmpty {
                         Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(Theme.muted)
                     }
@@ -188,51 +222,60 @@ struct ScorePad: View {
     let taster: Taster
     let ctx: TastingContext
     let score: Score?
-    let locked: Bool
+    /// While a finger is on the slider. Saved once, when it lifts.
+    @State private var dragging: Double?
+    /// What was last saved here, so the number never flickers back while iCloud catches up.
+    @State private var committed: Double?
+    @State private var showScale = false
 
     var body: some View {
-        let scale = ctx.tasting.scale
-        let value = Int(score?.value ?? 0)
-        VStack(alignment: .leading, spacing: 10) {
+        let t = ctx.tasting
+        let saved = committed ?? score.map { t.rating($0.value) } ?? 0
+        let shown = dragging ?? saved
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Eyebrow(ctx.phoneTasters.count > 1 ? "\(taster.displayName)'s score" : "Your score")
-                if value > 0 {
-                    Text(Format.scoreWord(value, scale: scale)).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.amber)
-                }
                 Spacer()
-                if locked {
-                    Label("Locked", systemImage: "lock.fill").font(.caption).foregroundStyle(Theme.muted)
+                if saved > 0 && dragging == nil {
+                    Button("Clear") { commit(0) }
+                        .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                        .buttonStyle(.plain)
                 }
             }
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 5)
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(1...scale, id: \.self) { n in
-                    let on = value == n
-                    Button {
-                        guard !locked else { return }
-                        TastingStore.edit(taster, pour, persistence: persistence) { $0.value = on ? 0 : Int64(n) }
-                        UIImpactFeedbackGenerator(style: on ? .light : .medium).impactOccurred()
-                    } label: {
-                        Text("\(n)")
-                            .font(Theme.display(scale == 10 ? 22 : 26))
-                            .frame(maxWidth: .infinity, minHeight: scale == 10 ? 50 : 62)
-                            .background(on ? Theme.amber : Theme.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .foregroundStyle(on ? .white : Theme.ink)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? Theme.amber : Theme.line, lineWidth: 1))
+            HStack(alignment: .center, spacing: 14) {
+                Text(shown > 0 ? Format.rating(shown) : "–")
+                    .font(Theme.display(58)).monospacedDigit()
+                    .foregroundStyle(shown > 0 ? Theme.amber : Theme.muted.opacity(0.5))
+                    .contentTransition(.numericText(value: shown))
+                    .frame(minWidth: 92, alignment: .leading)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(shown > 0 ? Format.scoreWord(shown, scale: t.scale) : "Slide to score")
+                        .font(Theme.display(22)).foregroundStyle(shown > 0 ? Theme.ink : Theme.muted)
+                        .contentTransition(.opacity)
+                    Text(t.halfPoints ? "1 to 10, half points count" : "out of \(t.scale)")
+                        .font(.caption).foregroundStyle(Theme.muted)
+                }
+                Spacer(minLength: 0)
+            }
+            .animation(.snappy(duration: 0.18), value: shown)
+            .accessibilityHidden(true)
+            RatingSlider(value: shown, top: Double(t.scale), step: t.halfPoints ? 0.5 : 1,
+                         onChange: { dragging = $0 }, onCommit: { dragging = nil; commit($0) })
+            if t.scale == 10 {
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { showScale.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("The scale").font(.caption.weight(.semibold))
+                        Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                            .rotationEffect(.degrees(showScale ? 180 : 0))
                     }
-                    .buttonStyle(PressStyle())
-                    .disabled(locked)
-                    .opacity(locked && !on ? 0.45 : 1)
-                    .accessibilityLabel("\(n), \(Format.scoreWord(n, scale: scale))")
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                    .accessibilityIdentifier("score-\(n)")
+                    .foregroundStyle(Theme.amber)
                 }
+                .buttonStyle(.plain)
+                if showScale { ScaleLegend(current: shown) }
             }
-            HStack {
-                Text(Format.scoreWord(1, scale: scale)).font(.caption2).foregroundStyle(Theme.muted)
-                Spacer()
-                Text(Format.scoreWord(scale, scale: scale)).font(.caption2).foregroundStyle(Theme.muted)
-            }
+            Rectangle().fill(Theme.line).frame(height: 1)
             Toggle(isOn: Binding(get: { score?.water ?? false }, set: { v in
                 TastingStore.edit(taster, pour, persistence: persistence) { $0.water = v }
             })) {
@@ -241,6 +284,136 @@ struct ScorePad: View {
             .tint(Theme.amber)
         }
         .card()
+    }
+
+    private func commit(_ v: Double) {
+        committed = v
+        let raw = v > 0 ? ctx.tasting.raw(v) : 0
+        TastingStore.edit(taster, pour, persistence: persistence) { $0.value = raw }
+        Haptics.tap(v > 0 ? .medium : .light)
+    }
+}
+
+enum Haptics {
+    private static let selection = UISelectionFeedbackGenerator()
+    static func tick() { selection.selectionChanged() }
+    static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .medium) {
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+    }
+}
+
+/// A big custom slider: 1 to `top`, a tick at every step, numbers under the whole points,
+/// a click on every step. Grabs horizontal drags before the pour pager can.
+struct RatingSlider: View {
+    let value: Double
+    let top: Double
+    let step: Double
+    let onChange: (Double) -> Void
+    let onCommit: (Double) -> Void
+    @State private var last: Double = 0
+    @Environment(\.pagerLock) private var pagerLock
+
+    private let thumb: CGFloat = 30
+
+    var body: some View {
+        GeometryReader { g in
+            let w = max(1, g.size.width - thumb)
+            let frac = value > 0 ? (value - 1) / (top - 1) : 0
+            let steps = Int(((top - 1) / step).rounded())
+            ZStack(alignment: .topLeading) {
+                Capsule().fill(Theme.line.opacity(0.9))
+                    .frame(width: w, height: 8).offset(x: thumb / 2, y: 11)
+                if value > 0 {
+                    Capsule()
+                        .fill(LinearGradient(colors: [Theme.amber.opacity(0.55), Theme.amber], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(8, w * frac), height: 8).offset(x: thumb / 2, y: 11)
+                }
+                ForEach(0...steps, id: \.self) { i in
+                    let v = 1 + Double(i) * step
+                    let whole = v == v.rounded()
+                    let x = thumb / 2 + w * CGFloat(i) / CGFloat(max(1, steps))
+                    Capsule().fill(v <= value ? Color.white.opacity(0.7) : Theme.muted.opacity(0.35))
+                        .frame(width: 2, height: whole ? 8 : 4)
+                        .offset(x: x - 1, y: whole ? 11 : 13)
+                    if whole {
+                        Text(Format.rating(v))
+                            .font(.system(size: 12, weight: v == value ? .bold : .medium, design: .rounded))
+                            .foregroundStyle(v == value ? Theme.amber : Theme.muted)
+                            .fixedSize()
+                            .frame(width: 24)
+                            .offset(x: x - 12, y: 38)
+                    }
+                }
+                Circle()
+                    .fill(Theme.card)
+                    .overlay(Circle().stroke(value > 0 ? Theme.amber : Theme.line, lineWidth: 3))
+                    .shadow(color: .black.opacity(0.22), radius: 6, y: 2)
+                    .frame(width: thumb, height: thumb)
+                    .scaleEffect(value > 0 ? 1 : 0.85)
+                    .opacity(value > 0 ? 1 : 0.6)
+                    .offset(x: w * frac, y: 0)
+            }
+            .frame(width: g.size.width, height: 58, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { d in
+                        let v = snap(d.location.x, width: w)
+                        if last == 0 { pagerLock.set(true) }
+                        if v != last { last = v; Haptics.tick() }
+                        onChange(v)
+                    }
+                    .onEnded { d in
+                        let v = snap(d.location.x, width: w)
+                        last = 0
+                        pagerLock.set(false)
+                        onCommit(v)
+                    }
+            )
+        }
+        .frame(height: 58)
+        .accessibilityElement()
+        .accessibilityLabel("Score")
+        .accessibilityValue(value > 0 ? "\(Format.rating(value)), \(Format.scoreWord(value, scale: Int(top)))" : "Not scored")
+        .accessibilityAdjustableAction { dir in
+            let base = value > 0 ? value : 1 - step
+            switch dir {
+            case .increment: onCommit(min(top, base + step))
+            case .decrement: onCommit(max(1, base - step))
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("score-slider")
+    }
+
+    private func snap(_ x: CGFloat, width: CGFloat) -> Double {
+        let f = min(1, max(0, Double((x - thumb / 2) / width)))
+        let raw = 1 + f * (top - 1)
+        return min(top, max(1, (raw / step).rounded() * step))
+    }
+}
+
+/// The take scale, 1 to 10, with the current score's row lit up.
+struct ScaleLegend: View {
+    let current: Double
+
+    var body: some View {
+        let lit = current > 0 ? Int((current + 1e-6).rounded(.down)) : -1
+        VStack(spacing: 2) {
+            ForEach((1...10).reversed(), id: \.self) { n in
+                HStack(spacing: 12) {
+                    Text("\(n)").font(Theme.display(16)).monospacedDigit()
+                        .foregroundStyle(n == lit ? .white : Theme.amber)
+                        .frame(width: 28, height: 26)
+                        .background(n == lit ? Theme.amber : Theme.amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    Text(Format.words[n]).font(.subheadline.weight(n == lit ? .semibold : .regular))
+                        .foregroundStyle(n == lit ? Theme.ink : Theme.muted)
+                    Spacer()
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }
 
@@ -514,7 +687,7 @@ struct RevealedScoreRow: View {
                     if score.water { Image(systemName: "drop.fill").font(.caption2).foregroundStyle(Theme.muted) }
                     Spacer()
                     if score.value > 0 {
-                        Text("\(score.value)").font(Theme.display(20)).foregroundStyle(Theme.amber)
+                        Text(Format.rating(score.rating)).font(Theme.display(20)).foregroundStyle(Theme.amber)
                         + Text("/\(scale)").font(.caption).foregroundStyle(Theme.muted)
                     }
                 }

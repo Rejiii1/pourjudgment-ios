@@ -18,6 +18,21 @@ struct Bottle: Codable, Hashable, Identifiable {
     var finish: String
     var about: String
     var isCustom: Bool = false
+    /// For a pour or my own bottle: which batch, whose barrel pick, which barrel.
+    var batch: String = ""
+    var pick: String = ""
+    var barrel: String = ""
+
+    /// "Sample Liquor pick · Barrel 123"
+    static func releaseLine(pick: String, barrel: String) -> String {
+        let p = pick.trimmingCharacters(in: .whitespaces), b = barrel.trimmingCharacters(in: .whitespaces)
+        var parts: [String] = []
+        if !p.isEmpty { parts.append(p.lowercased().hasSuffix("pick") ? p : p + " pick") }
+        if !b.isEmpty { parts.append(b.hasPrefix("#") || b.lowercased().hasPrefix("barrel") ? b : "Barrel " + b) }
+        return parts.joined(separator: " · ")
+    }
+
+    var releaseLine: String { Bottle.releaseLine(pick: pick, barrel: barrel) }
 
     enum CodingKeys: String, CodingKey {
         case id, name, producer, style, proof, proofVaries, age, mashBill, price, availability, state, nose, palate, finish, about
@@ -26,6 +41,7 @@ struct Bottle: Codable, Hashable, Identifiable {
     /// "Wheated Bourbon · 107 proof · 12 yr"
     var summary: String {
         var parts = [style]
+        if !batch.isEmpty { parts.append("Batch " + batch) }
         if proof > 0 { parts.append(Format.proof(proof, varies: proofVaries)) }
         if let age, age > 0 { parts.append(Format.age(age)) }
         return parts.joined(separator: " · ")

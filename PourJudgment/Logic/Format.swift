@@ -65,16 +65,18 @@ enum Format {
         date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
-    /// Words under the score buttons.
-    static func scoreWord(_ value: Int, scale: Int) -> String {
-        guard value > 0 else { return "" }
-        let five = scale == 10 ? Int((Double(value) / 2).rounded(.up)) : value
-        switch five {
-        case 1: return "Not for me"
-        case 2: return "Meh"
-        case 3: return "Solid"
-        case 4: return "Really good"
-        default: return "Top shelf"
-        }
+    /// A rating: "8" or "7.5".
+    static func rating(_ x: Double) -> String {
+        x == x.rounded() ? String(Int(x)) : String(format: "%.1f", x)
     }
+
+    /// The word for a score, on the 1 to 10 take scale (a 5-point score is doubled first).
+    static func scoreWord(_ value: Double, scale: Int = 10) -> String {
+        guard value > 0 else { return "" }
+        let ten = scale == 5 ? value * 2 : value
+        return words[min(10, max(0, Int((ten + 1e-6).rounded(.down))))]
+    }
+
+    static let words = ["Fail", "Disgusting", "Poor", "Bad", "Sub-par", "Good (average)", "Very good", "Great",
+                        "Excellent", "Incredible", "Perfect"]
 }

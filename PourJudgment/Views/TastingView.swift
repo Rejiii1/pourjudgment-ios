@@ -498,7 +498,7 @@ struct PourRow: View {
                 }
             }
             Spacer(minLength: 0)
-            ScoreBubble(value: Int(mine?.value ?? 0), scale: ctx.tasting.scale)
+            ScoreBubble(value: mine?.rating ?? 0, scale: ctx.tasting.scale)
         }
         .card(padding: 14)
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -513,13 +513,14 @@ struct PourRow: View {
         if let p = pour.proofValue { parts.append(Format.proof(p)) }
         if let a = pour.ageValue { parts.append(Format.age(a)) }
         if !(pour.style ?? "").isEmpty { parts.append(pour.style!) }
+        if !pour.releaseLine.isEmpty { parts.append(pour.releaseLine) }
         return parts.joined(separator: " · ")
     }
 }
 
 /// My score in a circle, or an empty ring if not scored.
 struct ScoreBubble: View {
-    let value: Int
+    let value: Double
     let scale: Int
     var size: CGFloat = 44
 
@@ -528,13 +529,14 @@ struct ScoreBubble: View {
             Circle().stroke(value > 0 ? Theme.amber : Theme.line, lineWidth: 2)
             if value > 0 {
                 Circle().fill(Theme.amber.opacity(0.15))
-                Text("\(value)").font(Theme.display(size * 0.42)).foregroundStyle(Theme.amber)
+                Text(Format.rating(value)).font(Theme.display(size * (value == value.rounded() ? 0.42 : 0.34))).foregroundStyle(Theme.amber)
+                    .minimumScaleFactor(0.6).padding(.horizontal, 3)
             } else {
                 Image(systemName: "plus").font(.system(size: size * 0.3, weight: .semibold)).foregroundStyle(Theme.muted)
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(value > 0 ? "Your score \(value) of \(scale)" : "Not scored")
+        .accessibilityLabel(value > 0 ? "Your score \(Format.rating(value)) of \(scale)" : "Not scored")
     }
 }
 

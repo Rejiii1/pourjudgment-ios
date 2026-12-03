@@ -23,7 +23,7 @@ struct LineupEditor: View {
                                 Text(TastingStore.letter(of: p)).font(Theme.display(20)).foregroundStyle(Theme.amber).frame(width: 28)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(p.displayName).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
-                                    Text([p.proofValue.map { Format.proof($0) } ?? "", p.style ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                                    Text([p.proofValue.map { Format.proof($0) } ?? "", p.style ?? "", p.releaseLine].filter { !$0.isEmpty }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(Theme.muted)
                                 }
                                 Spacer()
@@ -108,9 +108,11 @@ struct PourEditor: View {
         }
         .onAppear {
             b = Bottle(id: pour.bottleID ?? "", name: pour.name ?? "", producer: pour.producer ?? "",
-                       style: (pour.style ?? "").isEmpty ? "Bourbon" : pour.style!, proof: pour.proof, proofVaries: false,
+                       style: (pour.style ?? "").isEmpty ? "Bourbon" : pour.style!, proof: pour.proof,
+                       proofVaries: Library.shared.bottle(pour.bottleID ?? "")?.proofVaries ?? false,
                        age: pour.ageValue, mashBill: pour.mashBill ?? "", price: pour.price ?? 0, availability: "", state: "",
-                       nose: pour.nose ?? "", palate: pour.palate ?? "", finish: pour.finish ?? "", about: pour.note ?? "")
+                       nose: pour.nose ?? "", palate: pour.palate ?? "", finish: pour.finish ?? "", about: pour.note ?? "",
+                       batch: pour.batch ?? "", pick: pour.pick ?? "", barrel: pour.barrel ?? "")
         }
     }
 }
@@ -128,6 +130,16 @@ struct BottleForm: View {
                 Picker("Style", selection: $b.style) {
                     ForEach(BottleForm.styles + (BottleForm.styles.contains(b.style) ? [] : [b.style]), id: \.self) { Text($0) }
                 }
+            }
+            Section {
+                TextField("Batch (e.g. 24A, B524, C923)", text: $b.batch)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                TextField("Barrel pick: store or club", text: $b.pick).textInputAutocapitalization(.words)
+                TextField("Barrel number", text: $b.barrel).autocorrectionDisabled()
+            } header: { Text("Batch & barrel") } footer: {
+                Text(b.proofVaries
+                     ? "This one changes from batch to batch, so note which you're pouring. Set the proof from the label below."
+                     : "Optional. For batched releases, single barrels and store picks.")
             }
             Section {
                 numberRow("Proof", value: Binding(get: { b.proof }, set: { b.proof = $0 }), placeholder: "e.g. 100")
@@ -172,6 +184,9 @@ struct LibraryPicker: View {
         NavigationStack {
             List {
                 Section {
+                    SearchField(text: $query, prompt: "Bourbon, distillery, flavor…")
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(Color.clear)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             Chip(title: "All", selected: style == nil) { style = nil }
@@ -190,6 +205,7 @@ struct LibraryPicker: View {
                         let inTasting = already.contains(b.id)
                         Button {
                             if on { picked.removeAll { $0 == b } } else { picked.append(b) }
+                            Haptics.tick()
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
@@ -212,7 +228,21 @@ struct LibraryPicker: View {
                     if results.isEmpty { Text("Nothing matches. Add it as your own bottle instead.") }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Bourbon, distillery, flavor…")
+            .scrollDismissesKeyboard(.immediately)
+            .safeAreaInset(edge: .bottom) {
+                if !picked.isEmpty {
+                    Button {
+                        onPick(picked)
+                        dismiss()
+                    } label: {
+                        Text(picked.count == 1 ? "Add 1 pour" : "Add \(picked.count) pours")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.horizontal, 16).padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy(duration: 0.25), value: picked.isEmpty)
             .navigationTitle(picked.isEmpty ? "Add pours" : "\(picked.count) picked")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

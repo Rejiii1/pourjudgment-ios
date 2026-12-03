@@ -49,15 +49,16 @@ final class StoreTests: XCTestCase {
         let host = TastingStore.me(in: t, memberID: "host")!
         let guest = TastingStore.addGuest(named: "Sample Guest", to: t, managedBy: "host", persistence: p)!
         let pour = t.sortedPours[0]
-        TastingStore.edit(host, pour, persistence: p) { $0.value = 4 }
+        XCTAssertTrue(t.halfPoints, "new tastings score 1 to 10 in halves")
+        TastingStore.edit(host, pour, persistence: p) { $0.value = t.raw(7.5) }
         TastingStore.edit(host, pour, persistence: p) { $0.comment = "Sample note" }
         XCTAssertEqual((host.scores ?? []).count, 1, "edits reuse the same score")
         var facts = TastingStore.facts(t)
         XCTAssertFalse(facts.isRevealed(pour.key))
-        TastingStore.edit(guest, pour, persistence: p) { $0.value = 2 }
+        TastingStore.edit(guest, pour, persistence: p) { $0.value = t.raw(4) }
         facts = TastingStore.facts(t)
         XCTAssertTrue(facts.isRevealed(pour.key))
-        XCTAssertEqual(facts.stats(facts.pours[0]).avg, 3)
+        XCTAssertEqual(facts.stats(facts.pours[0]).avg, 5.75)
     }
 
     func testBlindLabels() {

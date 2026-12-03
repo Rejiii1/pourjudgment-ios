@@ -26,6 +26,18 @@ enum Theme {
         .system(size: size, weight: weight, design: .serif)
     }
 
+    /// Serif navigation titles, to match the display type everywhere else.
+    static func styleNavigationBars() {
+        func serif(_ style: UIFont.TextStyle, _ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+            let base = UIFont.systemFont(ofSize: size, weight: weight)
+            let font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
+        }
+        let bar = UINavigationBar.appearance()
+        bar.largeTitleTextAttributes = [.font: serif(.largeTitle, 34, .bold)]
+        bar.titleTextAttributes = [.font: serif(.headline, 18, .semibold)]
+    }
+
     static func medal(_ place: Int) -> Color {
         switch place {
         case 1: gold
@@ -329,5 +341,34 @@ struct Toast: View {
             .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .allowsHitTesting(false)
+    }
+}
+
+/// A search box that lives in the page, so Cancel and Done in the toolbar always stay reachable.
+struct SearchField: View {
+    @Binding var text: String
+    var prompt = "Search"
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
+            TextField(prompt, text: $text)
+                .focused($focused)
+                .submitLabel(.done)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 42)
+        .background(Theme.raised.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.line, lineWidth: 1))
     }
 }

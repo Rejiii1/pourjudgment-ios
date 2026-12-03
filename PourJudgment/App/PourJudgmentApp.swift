@@ -12,6 +12,7 @@ struct PourJudgmentApp: App {
     private let persistence = Persistence.shared
 
     init() {
+        Theme.styleNavigationBars()
         if Demo.isOn { Demo.seed(Persistence.shared, identity: Identity.shared) }
     }
 

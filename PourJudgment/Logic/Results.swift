@@ -30,7 +30,8 @@ struct TasterFact: Hashable {
 struct ScoreFact: Hashable {
     var tasterID: String
     var pourID: String
-    var value: Int
+    /// The rating as people see it (e.g. 7.5). 0 means not scored.
+    var value: Double
     var water: Bool = false
     var hasNotes: Bool = false
     var comment: String = ""
@@ -86,7 +87,7 @@ struct TableFacts {
         let vals = s.map { Double($0.value) }
         return PourStats(pour: pour, revealed: isRevealed(pour.id), scores: s,
                          avg: vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count),
-                         spread: vals.count >= 2 ? Int(vals.max()! - vals.min()!) : 0)
+                         spread: vals.count >= 2 ? vals.max()! - vals.min()! : 0)
     }
 
     /// Revealed pours ranked by average, best first. The running board during a tasting.
@@ -164,7 +165,7 @@ struct TableFacts {
     }
 
     /// Each taster's favorite revealed pour(s).
-    func favorites(of tasterID: String) -> (pourIDs: [String], value: Int)? {
+    func favorites(of tasterID: String) -> (pourIDs: [String], value: Double)? {
         let mine = scores.filter { $0.tasterID == tasterID && $0.value > 0 && isRevealed($0.pourID) }
         guard let best = mine.map(\.value).max() else { return nil }
         let ids = pours.map(\.id).filter { id in mine.contains { $0.pourID == id && $0.value == best } }
@@ -270,7 +271,7 @@ struct PourStats: Hashable {
     var revealed: Bool
     var scores: [ScoreFact]
     var avg: Double?
-    var spread: Int
+    var spread: Double
 }
 
 struct Standing: Hashable {
@@ -309,7 +310,7 @@ enum ShareText {
         }
         if let fight = facts.biggestFight {
             lines.append("")
-            lines.append("Biggest fight: \(label(fight.stats.pour)), \(name(fight.high.tasterID)) \(fight.high.value) vs \(name(fight.low.tasterID)) \(fight.low.value)")
+            lines.append("Biggest fight: \(label(fight.stats.pour)), \(name(fight.high.tasterID)) \(Format.rating(fight.high.value)) vs \(name(fight.low.tasterID)) \(Format.rating(fight.low.value))")
         }
         let awards = facts.awards
         if !awards.isEmpty {

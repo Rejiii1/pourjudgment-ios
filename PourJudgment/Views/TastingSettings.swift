@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Host: the tasting's name, date, intro, blind mode and scale.
+/// Host: the tasting's name, date, intro and blind mode.
 struct TastingSettings: View {
     @Environment(\.persistence) private var persistence
     @Environment(\.dismiss) private var dismiss
@@ -11,10 +11,8 @@ struct TastingSettings: View {
     @State private var date = Date()
     @State private var blind = false
     @State private var showLineup = true
-    @State private var scale = 5
 
     var body: some View {
-        let hasScores = !(tasting.scores ?? []).filter { $0.value > 0 }.isEmpty
         NavigationStack {
             Form {
                 Section {
@@ -28,13 +26,8 @@ struct TastingSettings: View {
                 Section {
                     Toggle("Blind tasting", isOn: $blind)
                     if blind { Toggle("Show the lineup for guessing", isOn: $showLineup) }
-                    Picker("Score out of", selection: $scale) {
-                        Text("5").tag(5)
-                        Text("10").tag(10)
-                    }
-                    .disabled(hasScores)
                 } footer: {
-                    Text(hasScores ? "The scale is fixed once anyone has scored." : "Blind hides bottle names behind letters until the reveal.")
+                    Text("Blind hides bottle names behind letters until the reveal.")
                 }
                 .disabled(tasting.stage == .revealed)
             }
@@ -52,7 +45,6 @@ struct TastingSettings: View {
                         tasting.date = date
                         tasting.blind = blind
                         tasting.showLineup = showLineup
-                        if !hasScores { tasting.scaleMax = Int64(scale) }
                         TastingStore.save(persistence.context)
                         dismiss()
                     }.bold()
@@ -66,7 +58,6 @@ struct TastingSettings: View {
             date = tasting.when
             blind = tasting.blind
             showLineup = tasting.showLineup
-            scale = tasting.scale
         }
     }
 }

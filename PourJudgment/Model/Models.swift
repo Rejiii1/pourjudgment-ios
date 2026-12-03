@@ -24,7 +24,8 @@ final class Tasting: NSManagedObject {
     @NSManaged var blind: Bool
     /// In a blind tasting, show the bottle list (not which letter is which) so people can guess.
     @NSManaged var showLineup: Bool
-    /// 5 or 10.
+    /// 20: scores run 1 to 10 in half points, stored doubled (Score.value 2...20).
+    /// Older tastings: 5 or 10 whole points.
     @NSManaged var scaleMax: Int64
     /// How many tasters can take part. 0 means no limit.
     @NSManaged var capacity: Int64
@@ -39,7 +40,13 @@ final class Tasting: NSManagedObject {
     var displayTitle: String { (title ?? "").isEmpty ? "Tasting" : (title ?? "") }
     var created: Date { createdAt ?? .distantPast }
     var when: Date { date ?? created }
-    var scale: Int { scaleMax == 10 ? 10 : 5 }
+    var halfPoints: Bool { scaleMax == 20 }
+    /// The top score people see: 10 (or 5 on old tastings).
+    var scale: Int { halfPoints || scaleMax == 10 ? 10 : 5 }
+    /// A stored Score.value as the rating people see.
+    func rating(_ raw: Int64) -> Double { halfPoints ? Double(raw) / 2 : Double(raw) }
+    /// A rating as the value to store.
+    func raw(_ rating: Double) -> Int64 { halfPoints ? Int64((rating * 2).rounded()) : Int64(rating.rounded()) }
     var stage: TastingPhase { TastingPhase(rawValue: phase ?? "") ?? .tasting }
 
     var sortedPours: [Pour] {
@@ -85,10 +92,22 @@ final class Pour: NSManagedObject {
     @NSManaged var revealOverride: Int64
     /// Blind tastings: the bottle's name is shown for this pour before the big reveal.
     @NSManaged var nameRevealed: Bool
+    /// Batch of a batched release, like "24A" or "B524".
+    @NSManaged var batch: String?
+    /// Who picked the barrel: a store, a club.
+    @NSManaged var pick: String?
+    /// Barrel number of a single barrel or a pick.
+    @NSManaged var barrel: String?
     @NSManaged var tasting: Tasting?
     @NSManaged var scores: Set<Score>?
 
-    var displayName: String { (name ?? "").isEmpty ? "Mystery pour" : (name ?? "") }
+    var displayName: String {
+        let n = (name ?? "").isEmpty ? "Mystery pour" : (name ?? "")
+        let b = (batch ?? "").trimmingCharacters(in: .whitespaces)
+        return b.isEmpty ? n : "\(n) \(b)"
+    }
+    /// "Sample Liquor pick · Barrel 123", or empty.
+    var releaseLine: String { Bottle.releaseLine(pick: pick ?? "", barrel: barrel ?? "") }
     var created: Date { createdAt ?? .distantPast }
     var key: String { uuid?.uuidString ?? objectID.uriRepresentation().absoluteString }
     var proofValue: Double? { proof > 0 ? proof : nil }
@@ -149,6 +168,8 @@ final class Score: NSManagedObject {
     @NSManaged var taster: Taster?
     @NSManaged var tasting: Tasting?
 
+    /// The rating people see (1 to 10 in halves on new tastings).
+    var rating: Double { tasting?.rating(value) ?? Double(value) }
     var lastEdited: Date { updatedAt ?? createdAt ?? .distantPast }
     var tagList: [String] { Flavor.split(tags) }
     var hasScore: Bool { value > 0 }
@@ -177,6 +198,9 @@ final class CustomBottle: NSManagedObject {
     @NSManaged var photo: Data?
     @NSManaged var createdAt: Date?
     @NSManaged var archived: Bool
+    @NSManaged var batch: String?
+    @NSManaged var pick: String?
+    @NSManaged var barrel: String?
 
     var displayName: String { (name ?? "").isEmpty ? "My bottle" : (name ?? "") }
     var created: Date { createdAt ?? .distantPast }
@@ -186,7 +210,8 @@ final class CustomBottle: NSManagedObject {
         Bottle(id: bottleID, name: displayName, producer: producer ?? "", style: (style ?? "").isEmpty ? "Bourbon" : style!,
                proof: proof, proofVaries: false, age: age > 0 ? age : nil, mashBill: mashBill ?? "",
                price: Int(priceDollars), availability: "", state: state ?? "",
-               nose: nose ?? "", palate: palate ?? "", finish: finish ?? "", about: about ?? "", isCustom: true)
+               nose: nose ?? "", palate: palate ?? "", finish: finish ?? "", about: about ?? "", isCustom: true,
+               batch: batch ?? "", pick: pick ?? "", barrel: barrel ?? "")
     }
 }
 
@@ -283,6 +308,9 @@ enum CoreDataModel {
             attr("note", .stringAttributeType, default: ""),
             attr("revealOverride", .integer64AttributeType, default: 0),
             attr("nameRevealed", .booleanAttributeType, default: false),
+            attr("batch", .stringAttributeType, default: ""),
+            attr("pick", .stringAttributeType, default: ""),
+            attr("barrel", .stringAttributeType, default: ""),
         ])
         let taster = entity("Taster", Taster.self, [
             attr("uuid", .UUIDAttributeType),
@@ -330,6 +358,9 @@ enum CoreDataModel {
             attr("photo", .binaryDataAttributeType, external: true),
             attr("createdAt", .dateAttributeType),
             attr("archived", .booleanAttributeType, default: false),
+            attr("batch", .stringAttributeType, default: ""),
+            attr("pick", .stringAttributeType, default: ""),
+            attr("barrel", .stringAttributeType, default: ""),
         ])
         let mark = entity("BottleMark", BottleMark.self, [
             attr("uuid", .UUIDAttributeType),

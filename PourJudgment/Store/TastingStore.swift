@@ -150,7 +150,6 @@ enum TastingStore {
         var date = Date()
         var blind = false
         var showLineup = true
-        var scale = 5
         var bottles: [Bottle] = []
     }
 
@@ -168,7 +167,7 @@ enum TastingStore {
         t.createdAt = Date()
         t.blind = d.blind
         t.showLineup = d.showLineup
-        t.scaleMax = d.scale == 10 ? 10 : 5
+        t.scaleMax = 20
         t.capacity = Int64(capacity)
         t.phase = TastingPhase.tasting.rawValue
         t.hostMemberID = hostID
@@ -232,6 +231,9 @@ enum TastingStore {
         p.palate = b.palate
         p.finish = b.finish
         p.note = b.about
+        p.batch = String(b.batch.trimmingCharacters(in: .whitespaces).prefix(Limits.short))
+        p.pick = String(b.pick.trimmingCharacters(in: .whitespaces).prefix(Limits.title))
+        p.barrel = String(b.barrel.trimmingCharacters(in: .whitespaces).prefix(Limits.short))
     }
 
     static func move(_ pours: [Pour], context: NSManagedObjectContext) {
@@ -328,7 +330,7 @@ enum TastingStore {
         for t in tasters {
             for p in pours {
                 guard let s = score(of: t, for: p) else { continue }
-                scoreFacts.append(ScoreFact(tasterID: t.key, pourID: p.key, value: Int(s.value), water: s.water,
+                scoreFacts.append(ScoreFact(tasterID: t.key, pourID: p.key, value: tasting.rating(s.value), water: s.water,
                                             hasNotes: s.hasNotes, comment: s.comment ?? "", guess: s.guess ?? "",
                                             guessProof: s.guessProof > 0 ? s.guessProof : nil))
             }
@@ -363,6 +365,9 @@ enum TastingStore {
         cb.palate = String(b.palate.prefix(Limits.longText))
         cb.finish = String(b.finish.prefix(Limits.longText))
         cb.about = String(b.about.prefix(Limits.longText))
+        cb.batch = String(b.batch.trimmingCharacters(in: .whitespaces).prefix(Limits.short))
+        cb.pick = String(b.pick.trimmingCharacters(in: .whitespaces).prefix(Limits.title))
+        cb.barrel = String(b.barrel.trimmingCharacters(in: .whitespaces).prefix(Limits.short))
         if let photo { cb.photo = photo }
         save(c)
         return cb
@@ -432,6 +437,7 @@ enum TastingStore {
 enum Limits {
     static let name = 40
     static let title = 80
+    static let short = 24
     static let longText = 2_000
     static let maxPours = 30
     static let photoInputBytes = 40_000_000

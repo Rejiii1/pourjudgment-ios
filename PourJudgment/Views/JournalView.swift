@@ -28,7 +28,7 @@ private struct JournalContent: View {
         let _ = nav.revision
         let scored = scores.filter { $0.value > 0 && $0.pour != nil }
         let tastings = Set(scored.compactMap { $0.tasting?.objectID }).count
-        let normalized = scored.map { Double($0.value) / Double($0.tasting?.scale ?? 5) * 5 }
+        let normalized = scored.map { $0.rating / Double($0.tasting?.scale ?? 10) * 10 }
         let avg = normalized.isEmpty ? nil : normalized.reduce(0, +) / Double(normalized.count)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -38,7 +38,7 @@ private struct JournalContent: View {
                     HStack(spacing: 10) {
                         statTile("\(tastings)", tastings == 1 ? "tasting" : "tastings")
                         statTile("\(scored.count)", "pours scored")
-                        statTile(Format.avg(avg), "avg out of 5")
+                        statTile(Format.avg(avg), "avg out of 10")
                     }
                     favorites(scored)
                     flavorProfile(scored)
@@ -68,7 +68,7 @@ private struct JournalContent: View {
 
     private func favorites(_ scored: [Score]) -> some View {
         let top = scored.filter { visibleName($0) != nil }
-            .sorted { Double($0.value) / Double($0.tasting?.scale ?? 5) > Double($1.value) / Double($1.tasting?.scale ?? 5) }
+            .sorted { $0.rating / Double($0.tasting?.scale ?? 10) > $1.rating / Double($1.tasting?.scale ?? 10) }
             .prefix(8)
         return VStack(alignment: .leading, spacing: 10) {
             Eyebrow("Your top pours")
@@ -83,7 +83,7 @@ private struct JournalContent: View {
                         Text(s.tasting?.displayTitle ?? "").font(.caption).foregroundStyle(Theme.muted)
                     }
                     Spacer()
-                    Text("\(s.value)/\(s.tasting?.scale ?? 5)").font(Theme.display(17)).foregroundStyle(Theme.amber)
+                    Text("\(Format.rating(s.rating))/\(s.tasting?.scale ?? 10)").font(Theme.display(17)).foregroundStyle(Theme.amber)
                 }
             }
         }
