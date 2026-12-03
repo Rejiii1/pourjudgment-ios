@@ -135,6 +135,8 @@ final class Taster: NSManagedObject {
     @NSManaged var rankedAt: Date?
     /// Votes as "category=pourUUID" pairs, comma separated.
     @NSManaged var votes: String?
+    /// A small square JPEG of their face, shown on their badge.
+    @NSManaged var photo: Data?
     @NSManaged var tasting: Tasting?
     @NSManaged var scores: Set<Score>?
 
@@ -326,6 +328,7 @@ enum CoreDataModel {
             attr("ranking", .stringAttributeType, default: ""),
             attr("rankedAt", .dateAttributeType),
             attr("votes", .stringAttributeType, default: ""),
+            attr("photo", .binaryDataAttributeType),
         ])
         let score = entity("Score", Score.self, [
             attr("uuid", .UUIDAttributeType),

@@ -122,8 +122,9 @@ struct PourScoreView: View {
                 if ctx.isHost { HostPourControls(pour: pour, ctx: ctx) }
                 if let acting = ctx.acting {
                     ScorePad(pour: pour, taster: acting, ctx: ctx, score: score)
-                        .id(pour.objectID)
+                        .id([pour.objectID, acting.objectID])
                     NotesEditor(pour: pour, taster: acting, score: score, hidden: hidden, ctx: ctx)
+                        .id([pour.objectID, acting.objectID])
                 } else {
                     Text(ctx.canEdit ? "Join the tasting to score." : "You can look but not score in this tasting.")
                         .font(.subheadline).foregroundStyle(Theme.muted).card()
@@ -227,6 +228,7 @@ struct ScorePad: View {
     /// What was last saved here, so the number never flickers back while iCloud catches up.
     @State private var committed: Double?
     @State private var showScale = false
+    @State private var water: Bool?
 
     var body: some View {
         let t = ctx.tasting
@@ -283,7 +285,8 @@ struct ScorePad: View {
                 if showScale { ScaleLegend(current: shown) }
             }
             Rectangle().fill(Theme.line).frame(height: 1)
-            Toggle(isOn: Binding(get: { score?.water ?? false }, set: { v in
+            Toggle(isOn: Binding(get: { water ?? score?.water ?? false }, set: { v in
+                water = v
                 TastingStore.edit(taster, pour, persistence: persistence) { $0.water = v }
             })) {
                 Label("Added water", systemImage: "drop.fill").font(.subheadline)
@@ -445,9 +448,11 @@ struct NotesEditor: View {
     @State private var proofText = ""
     @State private var loadedFor: NSManagedObjectID?
     @State private var allFlavors = false
+    /// The tags as shown. The screen owns them while it's open, so a tap shows at once
+    /// even before Core Data hands the view a fresh Score.
+    @State private var tags: [String] = []
 
     var body: some View {
-        let tags = score?.tagList ?? []
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -466,13 +471,21 @@ struct NotesEditor: View {
                                 Button {
                                     var next = tags
                                     if on { next.removeAll { $0 == tag } } else { next.append(tag) }
+                                    withAnimation(.snappy(duration: 0.18)) { tags = next }
                                     TastingStore.edit(taster, pour, persistence: persistence) { $0.tags = Flavor.join(next) }
-                                    UISelectionFeedbackGenerator().selectionChanged()
+                                    Haptics.tick()
                                 } label: {
                                     Text(tag).font(.footnote.weight(.medium))
-                                        .padding(.horizontal, 10).frame(minHeight: 32)
-                                        .background(on ? Theme.amber : Theme.raised, in: Capsule())
-                                        .foregroundStyle(on ? .white : Theme.ink)
+                                        .padding(.horizontal, 12).frame(minHeight: 34)
+                                        .background {
+                                            if on {
+                                                Capsule().fill(Foil.amber).shadow(color: Theme.amber.opacity(0.35), radius: 5, y: 2)
+                                            } else {
+                                                Capsule().fill(Theme.raised)
+                                            }
+                                        }
+                                        .foregroundStyle(on ? Color(hex: 0xFFF7EA) : Theme.ink)
+                                        .contentShape(Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -498,7 +511,6 @@ struct NotesEditor: View {
         }
         .onAppear(perform: load)
         .onChange(of: taster.objectID) { _, _ in loadedFor = nil; load() }
-        .onChange(of: score?.objectID) { _, _ in load() }
         .task(id: [nose, palate, finish, comment, guessText, proofText]) {
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
@@ -551,8 +563,9 @@ struct NotesEditor: View {
     }
 
     private func load() {
-        guard loadedFor != score?.objectID || loadedFor == nil else { return }
-        loadedFor = score?.objectID
+        guard loadedFor != taster.objectID else { return }
+        loadedFor = taster.objectID
+        tags = score?.tagList ?? []
         nose = score?.nose ?? ""
         palate = score?.palate ?? ""
         finish = score?.finish ?? ""
@@ -664,7 +677,7 @@ struct TableScores: View {
                     ForEach(ctx.tasters.filter(\.atTable)) { t in
                         let done = scorers.contains(t.key)
                         HStack(spacing: 6) {
-                            TasterBadge(name: t.displayName, colorHex: t.colorHex, emoji: t.emoji, size: 22)
+                            TasterBadge(t, size: 22)
                             Text(t.displayName).font(.footnote)
                             Image(systemName: done ? "checkmark.circle.fill" : "hourglass")
                                 .font(.caption).foregroundStyle(done ? Theme.green : Theme.muted)
@@ -690,7 +703,7 @@ struct RevealedScoreRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            TasterBadge(name: taster.displayName, colorHex: taster.colorHex, emoji: taster.emoji, size: 30)
+            TasterBadge(taster, size: 30)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(taster.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)

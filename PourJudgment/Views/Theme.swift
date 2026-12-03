@@ -313,20 +313,42 @@ struct TasterBadge: View {
     var colorHex: String?
     var emoji: String? = nil
     var size: CGFloat = 32
+    var photo: Data? = nil
+
+    init(name: String, colorHex: String?, emoji: String? = nil, size: CGFloat = 32, photo: Data? = nil) {
+        self.name = name
+        self.colorHex = colorHex
+        self.emoji = emoji
+        self.size = size
+        self.photo = photo
+    }
+
+    init(_ taster: Taster, size: CGFloat = 32) {
+        self.init(name: taster.displayName, colorHex: taster.colorHex, emoji: taster.emoji, size: size, photo: taster.photo)
+    }
 
     var body: some View {
-        let initial = (emoji ?? "").isEmpty ? String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased() : emoji!
-        Text(initial.isEmpty ? "?" : initial)
-            .font(.system(size: size * 0.45, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(
-                Circle().fill(LinearGradient(colors: [Color(hexString: colorHex).mix(.white, 0.18), Color(hexString: colorHex).mix(.black, 0.15)],
-                                             startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
-            .shadow(color: Color(hexString: colorHex).opacity(0.35), radius: size * 0.12, y: size * 0.06)
-            .accessibilityHidden(true)
+        let tint = Color(hexString: colorHex)
+        Group {
+            if let img = ImageTools.image(photo) {
+                Image(uiImage: img).resizable().scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                let initial = (emoji ?? "").isEmpty ? String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased() : emoji!
+                Text(initial.isEmpty ? "?" : initial)
+                    .font(.system(size: size * 0.45, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(
+                        Circle().fill(LinearGradient(colors: [tint.mix(.white, 0.18), tint.mix(.black, 0.15)],
+                                                     startPoint: .top, endPoint: .bottom))
+                    )
+            }
+        }
+        .overlay(Circle().strokeBorder(photo == nil ? Color.white.opacity(0.35) : tint, lineWidth: photo == nil ? 1 : max(1.5, size * 0.06)))
+        .shadow(color: tint.opacity(0.35), radius: size * 0.12, y: size * 0.06)
+        .accessibilityHidden(true)
     }
 }
 

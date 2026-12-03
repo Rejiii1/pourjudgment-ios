@@ -1,5 +1,6 @@
 import CloudKit
 import CoreData
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -132,11 +133,19 @@ struct TasterRow: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirmRemove = false
+    @State private var photoItem: PhotosPickerItem?
 
     var body: some View {
         let creator = taster.memberID == tasting.hostMemberID && !taster.isGuest
         HStack(spacing: 12) {
-            TasterBadge(name: taster.displayName, colorHex: taster.colorHex, emoji: taster.emoji, size: 34)
+            if canManage && taster.isGuest {
+                // A pass-the-phone guest has no phone of their own: the host can snap their photo.
+                PhotosPicker(selection: $photoItem, matching: .images) { TasterBadge(taster, size: 34) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Photo for \(taster.displayName)")
+            } else {
+                TasterBadge(taster, size: 34)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(taster.displayName).font(.body.weight(.medium))
@@ -156,7 +165,22 @@ struct TasterRow: View {
                 .tint(Theme.amber)
             }
         }
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let small = await ImageTools.avatarInBackground(data) {
+                    taster.photo = small
+                    TastingStore.save(persistence.context)
+                }
+                photoItem = nil
+            }
+        }
         .contextMenu {
+            if canManage && taster.isGuest && taster.photo != nil {
+                Button { taster.photo = nil; TastingStore.save(persistence.context) } label: {
+                    Label("Remove photo", systemImage: "person.crop.circle.badge.xmark")
+                }
+            }
             if canManage || taster.memberID == myID {
                 Button { newName = taster.displayName; renaming = true } label: { Label("Rename", systemImage: "pencil") }
             }

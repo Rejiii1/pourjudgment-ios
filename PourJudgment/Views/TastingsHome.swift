@@ -148,7 +148,7 @@ struct LiveTastingCard: View {
             HStack(spacing: 10) {
                 HStack(spacing: -8) {
                     ForEach(tasters.prefix(6)) { t in
-                        TasterBadge(name: t.displayName, colorHex: t.colorHex, emoji: t.emoji, size: 28)
+                        TasterBadge(t, size: 28)
                     }
                 }
                 if tasters.count > 6 {

@@ -71,6 +71,7 @@ enum TastingStore {
         guard !isFull(tasting) else { return nil }
         let t = newTaster(in: tasting, name: name, colorHex: colorHex, persistence: persistence)
         t.memberID = memberID
+        if memberID == Identity.shared.userID { t.photo = Identity.shared.photo }
         save(persistence.context)
         return t
     }
@@ -84,6 +85,17 @@ enum TastingStore {
         t.managedBy = memberID
         save(persistence.context)
         return t
+    }
+
+    /// Puts my current photo on every taster that is me, in every tasting I can edit.
+    static func applyMyPhoto(_ photo: Data?, memberID: String, persistence: Persistence) {
+        let r = NSFetchRequest<Taster>(entityName: "Taster")
+        r.predicate = NSPredicate(format: "memberID == %@", memberID)
+        for t in (try? persistence.context.fetch(r)) ?? [] where t.photo != photo {
+            if let tasting = t.tasting, !persistence.canEdit(tasting) { continue }
+            t.photo = photo
+        }
+        save(persistence.context)
     }
 
     private static func newTaster(in tasting: Tasting, name: String, colorHex: String, persistence: Persistence) -> Taster {
@@ -174,6 +186,7 @@ enum TastingStore {
         let host = newTaster(in: t, name: hostName, colorHex: hostColor, persistence: persistence)
         host.memberID = hostID
         host.isHost = true
+        if hostID == Identity.shared.userID { host.photo = Identity.shared.photo }
         for b in d.bottles { _ = addPour(b, to: t, persistence: persistence, saving: false) }
         save(c)
         return t

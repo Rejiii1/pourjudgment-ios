@@ -272,7 +272,7 @@ struct GuessCard: View {
                 ForEach(Array(board.enumerated()), id: \.offset) { i, row in
                     HStack(spacing: 10) {
                         Text("\(i + 1)").font(Theme.display(16)).foregroundStyle(Theme.medal(i + 1)).frame(width: 22)
-                        TasterBadge(name: ctx.name(row.tasterID), colorHex: ctx.taster(row.tasterID)?.colorHex, size: 26)
+                        TasterBadge(name: ctx.name(row.tasterID), colorHex: ctx.taster(row.tasterID)?.colorHex, size: 26, photo: ctx.taster(row.tasterID)?.photo)
                         Text(ctx.name(row.tasterID)).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
                         Spacer()
                         Text("\(row.named) named · \(Format.plural(row.points, "pt"))").font(.caption).foregroundStyle(Theme.muted)

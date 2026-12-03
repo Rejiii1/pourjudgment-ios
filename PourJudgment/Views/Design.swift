@@ -150,10 +150,15 @@ struct PourGlass: View, Animatable {
                 }
             }
             // Highlight down the left of the bowl.
+            // Follows the inside of the wall and is clipped to the glass, so it never strays outside.
             var shine = Path()
-            shine.move(to: CGPoint(x: w * 0.30, y: h * 0.16))
-            shine.addQuadCurve(to: CGPoint(x: w * 0.30, y: h * 0.60), control: CGPoint(x: w * 0.14, y: h * 0.42))
-            ctx.stroke(shine, with: .color(Color.white.opacity(0.35)), style: StrokeStyle(lineWidth: max(1, w * 0.035), lineCap: .round))
+            shine.move(to: CGPoint(x: w * 0.37, y: h * 0.18))
+            shine.addQuadCurve(to: CGPoint(x: w * 0.36, y: h * 0.62), control: CGPoint(x: w * 0.20, y: h * 0.40))
+            ctx.drawLayer { layer in
+                layer.clip(to: glass)
+                layer.stroke(shine, with: .color(Color.white.opacity(0.32)),
+                             style: StrokeStyle(lineWidth: max(1, w * 0.035), lineCap: .round))
+            }
             ctx.stroke(glass, with: .color(outline), lineWidth: max(1, w * 0.03))
         }
     }

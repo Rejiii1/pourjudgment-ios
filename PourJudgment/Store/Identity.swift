@@ -15,11 +15,16 @@ final class Identity: ObservableObject {
     @Published var colorHex: String {
         didSet { defaults.set(colorHex, forKey: Keys.color) }
     }
+    /// My profile photo: a small square JPEG, copied onto my taster in each tasting.
+    @Published var photo: Data? {
+        didSet { defaults.set(photo, forKey: Keys.photo) }
+    }
 
     private enum Keys {
         static let id = "identity.userID"
         static let name = "identity.displayName"
         static let color = "identity.color"
+        static let photo = "identity.photo"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -33,6 +38,7 @@ final class Identity: ObservableObject {
         }
         displayName = defaults.string(forKey: Keys.name) ?? ""
         colorHex = defaults.string(forKey: Keys.color) ?? Theme.tasterColors[0]
+        photo = defaults.data(forKey: Keys.photo)
     }
 
     var isResolved: Bool { !userID.hasPrefix("local-") }

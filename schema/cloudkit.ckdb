@@ -149,6 +149,7 @@ DEFINE SCHEMA
         CD_memberID STRING,
         CD_moveReceipt BYTES,
         CD_name STRING,
+        CD_photo BYTES,
         CD_rankedAt TIMESTAMP,
         CD_ranking STRING,
         CD_sortOrder INT64,

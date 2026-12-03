@@ -393,7 +393,7 @@ struct ScoringAsPicker: View {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         } label: {
                             HStack(spacing: 6) {
-                                TasterBadge(name: t.displayName, colorHex: t.colorHex, emoji: t.emoji, size: 24)
+                                TasterBadge(t, size: 24)
                                 Text(t.displayName).font(.subheadline.weight(.medium))
                             }
                             .padding(.leading, 4).padding(.trailing, 12).frame(minHeight: 38)
@@ -431,7 +431,7 @@ struct TableStrip: View {
                         let done = !ctx.pours.isEmpty && n >= ctx.pours.count
                         VStack(spacing: 4) {
                             ZStack(alignment: .bottomTrailing) {
-                                TasterBadge(name: t.displayName, colorHex: t.colorHex, emoji: t.emoji, size: 40)
+                                TasterBadge(t, size: 40)
                                     .opacity(t.atTable ? 1 : 0.4)
                                 if done {
                                     Image(systemName: "checkmark.circle.fill").font(.system(size: 15))

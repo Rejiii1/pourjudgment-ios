@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,20 +9,43 @@ struct SettingsView: View {
     @ObservedObject private var sync = SyncLog.shared
     @State private var paywall = false
     @State private var confirmErase = false
+    @State private var photoItem: PhotosPickerItem?
 
     static let siteURL = URL(string: "https://rejiii1.github.io/pourjudgment-ios/")!
 
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 12) {
-                    TasterBadge(name: identity.name, colorHex: identity.colorHex, size: 40)
-                    TextField("Your name", text: $identity.displayName).font(.body.weight(.medium))
-                        .textInputAutocapitalization(.words)
+                HStack(spacing: 14) {
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        TasterBadge(name: identity.name, colorHex: identity.colorHex, size: 58, photo: identity.photo)
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "camera.fill").font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(Color(hex: 0x2A1A0C))
+                                    .frame(width: 22, height: 22)
+                                    .background(Circle().fill(Foil.gold))
+                                    .overlay(Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
+                                    .offset(x: 3, y: 3)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(identity.photo == nil ? "Add a profile photo" : "Change your profile photo")
+                    VStack(alignment: .leading, spacing: 4) {
+                        TextField("Your name", text: $identity.displayName).font(Theme.display(20, .semibold))
+                            .textInputAutocapitalization(.words)
+                        if identity.photo != nil {
+                            Button("Remove photo") { setPhoto(nil) }
+                                .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                                .buttonStyle(.plain)
+                        } else {
+                            Text("Tap the circle to add a photo").font(.caption).foregroundStyle(Theme.muted)
+                        }
+                    }
                 }
+                .padding(.vertical, 4)
                 ColorRow(selected: $identity.colorHex)
             } header: { Text("You") } footer: {
-                Text("Used when you host or join a tasting. Change it per tasting from the table screen.")
+                Text("Your name, color and photo show on your badge in every tasting you host or join.")
             }
 
             Section {
@@ -73,16 +97,35 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .paperBackground()
         .navigationTitle("Settings")
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let small = await ImageTools.avatarInBackground(data) {
+                    setPhoto(small)
+                } else {
+                    nav.flash("Couldn't use that photo")
+                }
+                photoItem = nil
+            }
+        }
         .sheet(isPresented: $paywall) { PaywallView(tasting: nil).environmentObject(nav) }
         .alert("Erase your data?", isPresented: $confirmErase) {
             Button("Erase", role: .destructive) {
                 TastingStore.eraseMine(persistence: persistence)
+                identity.photo = nil
                 nav.flash("Erased")
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Deletes the tastings you host (for everyone in them), your bottles, shelf and notes, from this phone and your iCloud. Tastings you joined stay with their hosts.")
+            Text("Deletes the tastings you host (for everyone in them), your bottles, shelf, notes and photo, from this phone and your iCloud. Tastings you joined stay with their hosts.")
         }
+    }
+}
+
+extension SettingsView {
+    fileprivate func setPhoto(_ data: Data?) {
+        identity.photo = data
+        TastingStore.applyMyPhoto(data, memberID: identity.userID, persistence: persistence)
     }
 }
 
