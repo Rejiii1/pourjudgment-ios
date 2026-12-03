@@ -11,12 +11,10 @@ struct OnboardingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                ZStack {
-                    Rays(color: Theme.amber).frame(width: 520, height: 520)
-                    PourGlass(fill: 0.55, tone: Whiskey.tone(0.55), animated: true)
-                        .frame(height: 150)
-                        .shadow(color: Theme.amber.opacity(0.5), radius: 30, y: 10)
-                }
+                PourGlass(fill: 0.55, tone: Whiskey.tone(0.55), animated: true)
+                    .frame(height: 150)
+                    .shadow(color: Theme.amber.opacity(0.5), radius: 30, y: 10)
+                    .background { Rays(color: Theme.amber).frame(width: 520, height: 520) }
                 .frame(maxWidth: .infinity)
                 .frame(height: 190)
                 .padding(.top, 20)

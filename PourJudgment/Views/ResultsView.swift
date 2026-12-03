@@ -76,7 +76,6 @@ struct WinnerCard: View {
     var body: some View {
         VStack(spacing: 12) {
             ZStack {
-                Rays().frame(width: 420, height: 420)
                 PourGlass(fill: 0.62, tone: pour.tone(hidden: false), animated: true, outline: Color.white.opacity(0.7))
                     .frame(height: 120)
                     .shadow(color: Theme.gold.opacity(0.5), radius: 26)
@@ -86,6 +85,8 @@ struct WinnerCard: View {
                     .offset(x: 44, y: 40)
             }
             .frame(height: 150)
+            .frame(maxWidth: .infinity)
+            .background { Rays().frame(width: 420, height: 420).allowsHitTesting(false) }
             Text((ties > 1 ? "Tied for the win" : "Pour of the night").uppercased())
                 .font(.system(size: 12, weight: .heavy)).tracking(3)
                 .foregroundStyle(Foil.gold)

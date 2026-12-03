@@ -191,7 +191,7 @@ struct Grain: View {
                 p.addCurve(to: CGPoint(x: size.width + 20, y: y0 + bend),
                            control1: CGPoint(x: size.width * 0.3, y: y0 - bend),
                            control2: CGPoint(x: size.width * 0.7, y: y0 + bend * 2))
-                ctx.stroke(p, with: .color(Theme.grain.opacity(0.05 + Double(rng.next() % 6) / 100)), lineWidth: 0.7)
+                ctx.stroke(p, with: .color(Theme.grain.opacity(0.03 + Double(rng.next() % 4) / 100)), lineWidth: 0.6)
             }
             // Specks.
             for _ in 0..<900 {
@@ -230,11 +230,13 @@ struct Ornament: View {
         HStack(spacing: 10) {
             Image(systemName: "diamond.fill").font(.system(size: 6)).foregroundStyle(Theme.brass)
             Text(text.uppercased())
-                .font(.system(size: 11, weight: .heavy)).tracking(2.2)
+                .font(.system(size: 11, weight: .heavy)).tracking(2)
                 .foregroundStyle(Theme.brass)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
             Rectangle().fill(LinearGradient(colors: [Theme.brass.opacity(0.6), Theme.brass.opacity(0)],
                                             startPoint: .leading, endPoint: .trailing))
-                .frame(height: 1)
+                .frame(minWidth: 12, maxHeight: 1)
             if let trailing { trailing }
         }
         .accessibilityElement(children: .combine)

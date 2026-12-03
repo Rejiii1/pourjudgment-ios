@@ -14,7 +14,6 @@ struct PaywallView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     ZStack {
-                        Rays(color: Theme.gold).frame(width: 460, height: 460)
                         HStack(alignment: .bottom, spacing: 6) {
                             ForEach(0..<5, id: \.self) { i in
                                 PourGlass(fill: 0.5, tone: Whiskey.tone(Double(i) / 4), animated: i == 2)
@@ -24,6 +23,7 @@ struct PaywallView: View {
                         .shadow(color: Theme.amber.opacity(0.4), radius: 20, y: 8)
                     }
                     .frame(maxWidth: .infinity).frame(height: 130)
+                    .background { Rays(color: Theme.gold).frame(width: 460, height: 460) }
                     .clipped()
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Pull up more chairs").font(Theme.display(32, .black)).foregroundStyle(Theme.ink)
