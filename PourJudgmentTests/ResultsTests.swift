@@ -189,9 +189,16 @@ final class FormatAndLibraryTests: XCTestCase {
         XCTAssertEqual(Format.scoreWord(10), "Perfect")
         XCTAssertEqual(Format.scoreWord(1), "Disgusting")
         XCTAssertEqual(Format.scoreWord(7.5), "Great")
-        XCTAssertEqual(Format.scoreWord(3, scale: 5), "Good (average)")
+        XCTAssertEqual(Format.scoreWord(3, scale: 5), "Very good")
+        XCTAssertEqual(Format.scoreWord(5.5), "Good (average)")
         XCTAssertEqual(Format.rating(7.5), "7.5")
         XCTAssertEqual(Format.rating(8), "8")
+    }
+
+    func testReleaseLine() {
+        XCTAssertEqual(Bottle.releaseLine(pick: "Sample Liquor", barrel: "42"), "Sample Liquor pick · Barrel 42")
+        XCTAssertEqual(Bottle.releaseLine(pick: "Sample Club Pick", barrel: "#7"), "Sample Club Pick · #7")
+        XCTAssertEqual(Bottle.releaseLine(pick: " ", barrel: ""), "")
     }
 
     func testFlavorTags() {
