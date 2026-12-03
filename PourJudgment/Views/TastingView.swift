@@ -263,16 +263,28 @@ struct TastingHeader: View {
     let ctx: TastingContext
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Eyebrow(Format.day(tasting.when) + ((tasting.place ?? "").isEmpty ? "" : " · " + tasting.place!), color: Theme.amber)
+                Text((Format.day(tasting.when) + ((tasting.place ?? "").isEmpty ? "" : " · " + tasting.place!)).uppercased())
+                    .font(.system(size: 11, weight: .heavy)).tracking(1.8).foregroundStyle(Theme.brass)
+                    .lineLimit(1)
                 Spacer()
                 PhasePill(phase: tasting.stage)
             }
-            Text(tasting.displayTitle).font(Theme.display(30)).foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .bottom, spacing: 10) {
+                Text(tasting.displayTitle).font(Theme.display(34, .black)).foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !ctx.pours.isEmpty {
+                    GlassRow(fills: ctx.pours.prefix(5).map { p in
+                        (fill: 0.55, tone: p.tone(hidden: ctx.hidden(p)))
+                    }, height: 30)
+                    .opacity(0.9)
+                }
+            }
             if !(tasting.intro ?? "").isEmpty {
-                Text(tasting.intro!).font(.body).foregroundStyle(Theme.ink.opacity(0.85))
+                Text(tasting.intro!).font(.callout).foregroundStyle(Theme.ink.opacity(0.78))
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
@@ -282,16 +294,19 @@ struct TastingHeader: View {
                 if ctx.shared { tag("Invited", "link") }
             }
             PhaseTracker(phase: tasting.stage)
-                .padding(.top, 4)
+                .padding(.top, 6)
         }
+        .padding(20)
+        .heroPanel()
     }
 
     private func tag(_ text: String, _ symbol: String) -> some View {
         Label(text, systemImage: symbol)
-            .font(.caption.weight(.medium))
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Theme.raised, in: Capsule())
-            .foregroundStyle(Theme.muted)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Color.white.opacity(0.07), in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+            .foregroundStyle(Theme.ink.opacity(0.8))
     }
 }
 
@@ -304,10 +319,13 @@ struct PhaseTracker: View {
         let current = all.firstIndex(of: phase) ?? 0
         HStack(spacing: 6) {
             ForEach(Array(all.enumerated()), id: \.offset) { i, p in
-                VStack(alignment: .leading, spacing: 4) {
-                    Capsule().fill(i <= current ? Theme.amber : Theme.line).frame(height: 4)
-                    Text(p == .revealed ? "Reveal" : p.label)
-                        .font(.caption2.weight(i == current ? .bold : .regular))
+                VStack(alignment: .leading, spacing: 6) {
+                    Capsule()
+                        .fill(i <= current ? AnyShapeStyle(Foil.amber) : AnyShapeStyle(Theme.line))
+                        .frame(height: 5)
+                        .shadow(color: i == current ? Theme.amber.opacity(0.8) : .clear, radius: 6)
+                    Text((p == .revealed ? "Reveal" : p.label).uppercased())
+                        .font(.system(size: 10, weight: i == current ? .heavy : .semibold)).tracking(1.2)
                         .foregroundStyle(i <= current ? Theme.ink : Theme.muted)
                 }
             }
@@ -365,7 +383,7 @@ struct ScoringAsPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Eyebrow("Scoring on this phone as")
+            Ornament("Scoring on this phone as")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ctx.phoneTasters) { t in
@@ -401,9 +419,7 @@ struct TableStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Eyebrow("At the table · \(TastingStore.capacityLabel(ctx.tasting))")
-                Spacer()
+            Ornament("At the table · \(TastingStore.capacityLabel(ctx.tasting))") {
                 if let onManage {
                     Button(action: onManage) { Text("Manage").hitTarget() }.font(.caption.weight(.semibold))
                 }
@@ -445,9 +461,7 @@ struct LineupSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Eyebrow("The lineup")
-                Spacer()
+            Ornament("The lineup") {
                 if ctx.isHost {
                     Button(action: onEdit) { Text("Edit").hitTarget() }.font(.caption.weight(.semibold)).accessibilityIdentifier("editLineup")
                 }
@@ -482,9 +496,15 @@ struct PourRow: View {
         let waiting = fact.map { ctx.facts.waitingOn($0.id) } ?? []
         let hidden = ctx.hidden(pour)
         HStack(alignment: .center, spacing: 14) {
-            Text(TastingStore.letter(of: pour))
-                .font(Theme.display(26)).foregroundStyle(Theme.amber)
-                .frame(width: 36)
+            let myRating = mine?.rating ?? 0
+            VStack(spacing: 2) {
+                PourGlass(fill: myRating > 0 ? 0.15 + 0.8 * myRating / Double(ctx.tasting.scale) : 0.05,
+                          tone: pour.tone(hidden: hidden))
+                    .frame(height: 46)
+                Text(TastingStore.letter(of: pour))
+                    .font(Theme.display(15, .heavy)).foregroundStyle(Theme.amber)
+            }
+            .frame(width: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text(hidden ? "Pour \(TastingStore.letter(of: pour))" : pour.displayName)
                     .font(Theme.display(18, .semibold)).foregroundStyle(Theme.ink)
@@ -550,9 +570,9 @@ struct HostRevealCard: View {
         let ranked = ctx.tasters.filter { $0.atTable && $0.hasRanked }.count
         let atTable = ctx.tasters.filter(\.atTable).count
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: "crown.fill").foregroundStyle(Theme.gold)
-                Text("Host").font(.headline).foregroundStyle(Theme.ink)
+            HStack(spacing: 8) {
+                Image(systemName: "crown.fill").foregroundStyle(Foil.gold)
+                Text("Ready when you are").font(Theme.display(20)).foregroundStyle(Theme.ink)
             }
             Text("\(ranked) of \(atTable) ranked. When the table's ready, start the reveal: the winner is announced from last place to first on every phone.")
                 .font(.subheadline).foregroundStyle(Theme.muted)
@@ -560,7 +580,10 @@ struct HostRevealCard: View {
                 .buttonStyle(PrimaryButtonStyle(tint: Theme.copper))
                 .accessibilityIdentifier("startReveal")
         }
-        .card(fill: Theme.raised.opacity(0.6))
+        .padding(20)
+        .background(Rays(color: Theme.gold).opacity(0.6).frame(width: 600, height: 600).offset(x: 140, y: -120))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .heroPanel()
     }
 }
 
@@ -570,7 +593,7 @@ struct RunningBoard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Eyebrow("Revealed so far")
+            Ornament("Revealed so far")
             ForEach(Array(ctx.facts.board.enumerated()), id: \.element.pour.id) { i, s in
                 if let p = ctx.pour(s.pour.id) {
                     HStack {

@@ -242,18 +242,23 @@ struct ScorePad: View {
                         .buttonStyle(.plain)
                 }
             }
-            HStack(alignment: .center, spacing: 14) {
-                Text(shown > 0 ? Format.rating(shown) : "–")
-                    .font(Theme.display(58)).monospacedDigit()
-                    .foregroundStyle(shown > 0 ? Theme.amber : Theme.muted.opacity(0.5))
-                    .contentTransition(.numericText(value: shown))
-                    .frame(minWidth: 92, alignment: .leading)
-                VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .center, spacing: 18) {
+                PourGlass(fill: shown > 0 ? 0.12 + 0.86 * (shown - 1) / max(1, Double(t.scale) - 1) : 0.03,
+                          tone: pour.tone(hidden: ctx.hidden(pour)), animated: true, outline: Color.white.opacity(0.6))
+                    .frame(height: 128)
+                    .shadow(color: Theme.amber.opacity(shown > 0 ? 0.45 : 0), radius: 22, y: 8)
+                    .animation(.spring(duration: 0.5, bounce: 0.25), value: shown)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(shown > 0 ? Format.rating(shown) : "–")
+                        .font(Theme.display(68, .black)).monospacedDigit()
+                        .foregroundStyle(shown > 0 ? AnyShapeStyle(Foil.gold) : AnyShapeStyle(Theme.muted.opacity(0.5)))
+                        .contentTransition(.numericText(value: shown))
                     Text(shown > 0 ? Format.scoreWord(shown, scale: t.scale) : "Slide to score")
-                        .font(Theme.display(22)).foregroundStyle(shown > 0 ? Theme.ink : Theme.muted)
+                        .font(Theme.display(22)).foregroundStyle(Theme.ink)
                         .contentTransition(.opacity)
-                    Text(t.halfPoints ? "1 to 10, half points count" : "out of \(t.scale)")
+                    Text(t.halfPoints ? "1 to 10 · half points count" : "out of \(t.scale)")
                         .font(.caption).foregroundStyle(Theme.muted)
+                        .padding(.top, 2)
                 }
                 Spacer(minLength: 0)
             }
@@ -285,7 +290,8 @@ struct ScorePad: View {
             }
             .tint(Theme.amber)
         }
-        .card()
+        .padding(20)
+        .heroPanel()
     }
 
     private func commit(_ v: Double) {
@@ -327,8 +333,9 @@ struct RatingSlider: View {
                     .frame(width: w, height: 8).offset(x: thumb / 2, y: 11)
                 if value > 0 {
                     Capsule()
-                        .fill(LinearGradient(colors: [Theme.amber.opacity(0.55), Theme.amber], startPoint: .leading, endPoint: .trailing))
+                        .fill(LinearGradient(colors: [Theme.amber.opacity(0.5), Theme.amber, Theme.gold], startPoint: .leading, endPoint: .trailing))
                         .frame(width: max(8, w * frac), height: 8).offset(x: thumb / 2, y: 11)
+                        .shadow(color: Theme.amber.opacity(0.7), radius: 8)
                 }
                 ForEach(0...steps, id: \.self) { i in
                     let v = 1 + Double(i) * step
@@ -347,9 +354,10 @@ struct RatingSlider: View {
                     }
                 }
                 Circle()
-                    .fill(Theme.card)
-                    .overlay(Circle().stroke(value > 0 ? Theme.amber : Theme.line, lineWidth: 3))
-                    .shadow(color: .black.opacity(0.22), radius: 6, y: 2)
+                    .fill(value > 0 ? AnyShapeStyle(Foil.gold) : AnyShapeStyle(Theme.card))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(value > 0 ? 0.6 : 0.2), lineWidth: 1.5))
+                    .overlay(Circle().fill(Color.black.opacity(0.18)).frame(width: 8, height: 8).opacity(value > 0 ? 1 : 0))
+                    .shadow(color: (value > 0 ? Theme.gold : Color.black).opacity(0.45), radius: 10, y: 3)
                     .frame(width: thumb, height: thumb)
                     .scaleEffect(value > 0 ? 1 : 0.85)
                     .opacity(value > 0 ? 1 : 0.6)

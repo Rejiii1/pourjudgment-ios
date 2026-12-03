@@ -22,8 +22,12 @@ struct RevealShow: View {
                                  shared: persistence.isInSharedStore(tasting), canEdit: persistence.canEdit(tasting))
         let order = Array(ctx.facts.standings.reversed())
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x2E1B0D), Color(hex: 0x0D0907)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
+            ZStack {
+                LinearGradient(colors: [Color(hex: 0x2E1B0D), Color(hex: 0x0D0907)], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Color(hex: 0xE89A45).opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 500)
+                Grain().opacity(0.8)
+            }
+            .ignoresSafeArea()
             VStack {
                 HStack {
                     Spacer()
@@ -108,15 +112,27 @@ struct RevealShow: View {
                 // Front: the letter, back: the bottle.
                 cardFace {
                     VStack(spacing: 6) {
-                        Text("Pour").font(.headline).foregroundStyle(dim)
-                        Text(pour.map { TastingStore.letter(of: $0) } ?? "?").font(Theme.display(96)).foregroundStyle(Color(hex: 0xE89A45))
+                        PourGlass(fill: 0.55, tone: Whiskey.blind, animated: true, outline: Color.white.opacity(0.6))
+                            .frame(height: 110)
+                        Text("POUR").font(.system(size: 12, weight: .heavy)).tracking(3).foregroundStyle(dim)
+                        Text(pour.map { TastingStore.letter(of: $0) } ?? "?").font(Theme.display(72, .black)).foregroundStyle(Foil.amber)
                     }
                 }
                 .opacity(flipped ? 0 : 1)
                 .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
                 cardFace {
                     VStack(spacing: 10) {
-                        if s.place == 1 { Image(systemName: "trophy.fill").font(.system(size: 40)).foregroundStyle(Theme.gold) }
+                        ZStack {
+                            if s.place == 1 { Rays().frame(width: 360, height: 360) }
+                            PourGlass(fill: 0.62, tone: pour?.tone(hidden: false) ?? Whiskey.blind, animated: flipped,
+                                      outline: Color.white.opacity(0.7))
+                                .frame(height: 96)
+                            if s.place == 1 {
+                                Image(systemName: "trophy.fill").font(.system(size: 24)).foregroundStyle(Foil.gold)
+                                    .offset(x: 38, y: 34)
+                            }
+                        }
+                        .frame(height: 110)
                         Text(pour?.displayName ?? s.stats.pour.name).font(Theme.display(30)).foregroundStyle(cream)
                             .multilineTextAlignment(.center).minimumScaleFactor(0.6)
                         Text([pour?.producer ?? "", pour?.proofValue.map { Format.proof($0) } ?? "", Format.price(pour?.price), pour?.releaseLine ?? ""]
@@ -155,8 +171,12 @@ struct RevealShow: View {
     private func cardFace<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         content()
             .padding(24)
-            .frame(maxWidth: .infinity, minHeight: 300)
-            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 340)
+            .background(
+                LinearGradient(colors: [Color.white.opacity(0.09), Color.white.opacity(0.03)], startPoint: .top, endPoint: .bottom),
+                in: RoundedRectangle(cornerRadius: 26, style: .continuous)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
     private func stat(_ value: String, _ label: String) -> some View {

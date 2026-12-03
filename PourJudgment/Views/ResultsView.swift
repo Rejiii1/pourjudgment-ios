@@ -16,7 +16,7 @@ struct ResultsSection: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Eyebrow("Final standings")
+                Ornament("Final standings")
                 ForEach(standings, id: \.stats.pour.id) { s in
                     if let p = ctx.pour(s.stats.pour.id) {
                         Button { detail = p } label: { StandingRow(pour: p, standing: s, scale: tasting.scale) }
@@ -32,7 +32,7 @@ struct ResultsSection: View {
             GuessCard(ctx: ctx)
             if let fight = facts.biggestFight, let p = ctx.pour(fight.stats.pour.id) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow("Biggest fight")
+                    Ornament("Biggest fight")
                     Text(ctx.label(p)).font(Theme.display(18)).foregroundStyle(Theme.ink)
                     Text("\(ctx.name(fight.high.tasterID)) gave it \(Format.rating(fight.high.value)), \(ctx.name(fight.low.tasterID)) gave it \(Format.rating(fight.low.value)).")
                         .font(.subheadline).foregroundStyle(Theme.muted)
@@ -74,36 +74,83 @@ struct WinnerCard: View {
     let ties: Int
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "trophy.fill").font(.system(size: 38)).foregroundStyle(Theme.gold)
-            Eyebrow(ties > 1 ? "Tied for the win" : "Pour of the night", color: Theme.gold)
-            Text(pour.displayName).font(Theme.display(28)).foregroundStyle(Color(hex: 0xF3E8D8))
-                .multilineTextAlignment(.center)
-            Text([pour.producer ?? "", pour.proofValue.map { Format.proof($0) } ?? "", Format.price(pour.price)]
-                .filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.subheadline).foregroundStyle(Color(hex: 0xC9B79F))
-            HStack(spacing: 24) {
-                stat(Format.avg(standing.stats.avg), "avg of \(scale)")
-                stat("\(standing.points)", "points")
-                stat("\(standing.firstPlaceVotes)", "1st-place")
+        VStack(spacing: 12) {
+            ZStack {
+                Rays().frame(width: 420, height: 420)
+                PourGlass(fill: 0.62, tone: pour.tone(hidden: false), animated: true, outline: Color.white.opacity(0.7))
+                    .frame(height: 120)
+                    .shadow(color: Theme.gold.opacity(0.5), radius: 26)
+                Image(systemName: "trophy.fill").font(.system(size: 26))
+                    .foregroundStyle(Foil.gold)
+                    .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
+                    .offset(x: 44, y: 40)
             }
+            .frame(height: 150)
+            Text((ties > 1 ? "Tied for the win" : "Pour of the night").uppercased())
+                .font(.system(size: 12, weight: .heavy)).tracking(3)
+                .foregroundStyle(Foil.gold)
+                .shimmer()
+            Text(pour.displayName).font(Theme.display(32, .black)).foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text([pour.producer ?? "", pour.proofValue.map { Format.proof($0) } ?? "", Format.price(pour.price), pour.releaseLine]
+                .filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.subheadline).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 0) {
+                stat(Format.avg(standing.stats.avg), "avg of \(scale)")
+                divider
+                stat("\(standing.points)", "points")
+                divider
+                stat("\(standing.firstPlaceVotes)", "1st place")
+            }
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.gold.opacity(0.25), lineWidth: 1))
             .padding(.top, 4)
         }
         .frame(maxWidth: .infinity)
         .padding(22)
-        .background(
-            LinearGradient(colors: [Color(hex: 0x3A220F), Color(hex: 0x15100C)], startPoint: .top, endPoint: .bottom),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-        )
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.gold.opacity(0.5), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .heroPanel()
         .accessibilityElement(children: .combine)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Theme.gold.opacity(0.25)).frame(width: 1, height: 34)
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(Theme.display(22)).foregroundStyle(Theme.gold)
-            Text(label).font(.caption2).foregroundStyle(Color(hex: 0xC9B79F))
+            Text(value).font(Theme.display(26, .black)).foregroundStyle(Foil.gold)
+            Text(label.uppercased()).font(.system(size: 9, weight: .heavy)).tracking(1.2).foregroundStyle(Theme.muted)
         }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// A medal: foil for the top three, a plain ring after that.
+struct PlaceMedal: View {
+    let place: Int
+    var size: CGFloat = 34
+
+    var body: some View {
+        let c = Theme.medal(place)
+        Text("\(place)")
+            .font(Theme.display(size * 0.5, .black))
+            .foregroundStyle(place <= 3 ? Color(hex: 0x2A1A0C) : Theme.muted)
+            .frame(width: size, height: size)
+            .background {
+                if place <= 3 {
+                    Circle().fill(LinearGradient(colors: [c.mix(.white, 0.45), c, c.mix(.black, 0.25)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
+                        .shadow(color: c.opacity(0.5), radius: 6, y: 2)
+                } else {
+                    Circle().strokeBorder(Theme.line, lineWidth: 1.5)
+                }
+            }
+            .accessibilityLabel(Format.ordinal(place) + " place")
     }
 }
 
@@ -114,7 +161,8 @@ struct StandingRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("\(standing.place)").font(Theme.display(22)).foregroundStyle(Theme.medal(standing.place)).frame(width: 30)
+            PlaceMedal(place: standing.place)
+            PourGlass(fill: 0.55, tone: pour.tone(hidden: false)).frame(height: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text(pour.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.leading)
@@ -146,7 +194,7 @@ struct VotesCard: View {
         let rows = VoteCategory.allCases.map { ($0, ctx.facts.voteWinners($0)) }.filter { !$0.1.pourIDs.isEmpty }
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("The votes")
+                Ornament("The votes")
                 ForEach(rows, id: \.0) { c, w in
                     HStack(spacing: 12) {
                         Image(systemName: c.symbol).foregroundStyle(Theme.amber).frame(width: 24)
@@ -172,7 +220,7 @@ struct AwardsCard: View {
         let awards = ctx.facts.awards
         if !awards.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Eyebrow("Awards")
+                Ornament("Awards")
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(awards) { a in
                         AwardTile(award: a, names: a.tasterIDs.map { ctx.name($0) }, colors: a.tasterIDs.map { ctx.taster($0)?.colorHex })
@@ -193,7 +241,11 @@ struct AwardTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Image(systemName: award.symbol).foregroundStyle(Theme.gold)
+                Image(systemName: award.symbol).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0x2A1A0C))
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Foil.gold))
+                    .shadow(color: Theme.gold.opacity(0.4), radius: 5, y: 2)
                 Spacer()
                 Text(award.stat).font(.caption2.weight(.semibold)).foregroundStyle(dark ? Color(hex: 0xC9B79F) : Theme.muted)
             }
@@ -215,7 +267,7 @@ struct GuessCard: View {
         let board = ctx.facts.guessBoard
         if ctx.tasting.blind && !board.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Eyebrow("Guessing game")
+                Ornament("Guessing game")
                 ForEach(Array(board.enumerated()), id: \.offset) { i, row in
                     HStack(spacing: 10) {
                         Text("\(i + 1)").font(Theme.display(16)).foregroundStyle(Theme.medal(i + 1)).frame(width: 22)

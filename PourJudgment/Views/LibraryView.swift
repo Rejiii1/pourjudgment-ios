@@ -127,10 +127,11 @@ struct BottleRow: View {
     var wanted = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
+            PourGlass(fill: 0.5, tone: bottle.tone).frame(height: 40)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(bottle.name).font(.body.weight(.medium)).foregroundStyle(Theme.ink)
+                    Text(bottle.name).font(Theme.display(17, .semibold)).foregroundStyle(Theme.ink)
                     if bottle.isCustom { Image(systemName: "person.fill").font(.caption2).foregroundStyle(Theme.muted).accessibilityLabel("Yours") }
                     if onShelf { Image(systemName: "house.fill").font(.caption2).foregroundStyle(Theme.amber).accessibilityLabel("On your shelf") }
                     if wanted { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Theme.gold).accessibilityLabel("On your wish list") }
@@ -169,11 +170,23 @@ struct BottleDetail: View {
         let current = custom?.asBottle ?? bottle
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow(current.producer.isEmpty ? current.style : current.producer, color: Theme.amber)
-                    Text(current.name).font(Theme.display(30)).foregroundStyle(Theme.ink)
-                    Text(current.summary).font(.subheadline).foregroundStyle(Theme.muted)
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Eyebrow(current.producer.isEmpty ? current.style : current.producer)
+                        Text(current.name).font(Theme.display(32, .black)).foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(current.summary).font(.subheadline).foregroundStyle(Theme.muted)
+                        if !current.releaseLine.isEmpty {
+                            Text(current.releaseLine).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.amber)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    PourGlass(fill: 0.6, tone: current.tone, animated: true, outline: Color.white.opacity(0.65))
+                        .frame(height: 110)
+                        .shadow(color: Theme.amber.opacity(0.4), radius: 18, y: 6)
                 }
+                .padding(20)
+                .heroPanel()
                 if let data = custom?.photo, let img = UIImage(data: data) {
                     Image(uiImage: img).resizable().scaledToFit().frame(maxHeight: 260)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

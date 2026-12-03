@@ -35,11 +35,16 @@ private struct JournalContent: View {
                 if scored.isEmpty {
                     EmptyBlock(title: "Your journal", message: "Every pour you score lands here: your favorites, your flavors, your notes.")
                 } else {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 0) {
                         statTile("\(tastings)", tastings == 1 ? "tasting" : "tastings")
+                        Rectangle().fill(Theme.gold.opacity(0.25)).frame(width: 1, height: 40)
                         statTile("\(scored.count)", "pours scored")
-                        statTile(Format.avg(avg), "avg out of 10")
+                        Rectangle().fill(Theme.gold.opacity(0.25)).frame(width: 1, height: 40)
+                        statTile(Format.avg(avg), "avg of 10")
                     }
+                    .padding(.vertical, 18)
+                    .heroPanel()
+                    .entrance(0)
                     favorites(scored)
                     flavorProfile(scored)
                     recent(scored)
@@ -53,11 +58,11 @@ private struct JournalContent: View {
 
     private func statTile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(Theme.display(26)).foregroundStyle(Theme.amber)
-            Text(label).font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            Text(value).font(Theme.display(32, .black)).foregroundStyle(Foil.gold)
+            Text(label.uppercased()).font(.system(size: 9, weight: .heavy)).tracking(1.2)
+                .foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .card(padding: 14)
     }
 
     /// Only revealed pours: a blind pour's name stays hidden until its tasting's reveal.
@@ -77,7 +82,8 @@ private struct JournalContent: View {
             }
             ForEach(Array(top.enumerated()), id: \.element.objectID) { i, s in
                 HStack(spacing: 10) {
-                    Text("\(i + 1)").font(Theme.display(16)).foregroundStyle(Theme.medal(i + 1)).frame(width: 22)
+                    PlaceMedal(place: i + 1, size: 28)
+                    PourGlass(fill: 0.55, tone: s.pour?.tone(hidden: false) ?? Whiskey.blind).frame(height: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(visibleName(s) ?? "").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                         Text(s.tasting?.displayTitle ?? "").font(.caption).foregroundStyle(Theme.muted)
@@ -103,7 +109,7 @@ private struct JournalContent: View {
                         HStack(spacing: 10) {
                             Text(tag).font(.subheadline).foregroundStyle(Theme.ink).frame(width: 110, alignment: .leading)
                             GeometryReader { g in
-                                Capsule().fill(Theme.amber.opacity(0.8))
+                                Capsule().fill(Foil.amber)
                                     .frame(width: max(8, g.size.width * CGFloat(n) / CGFloat(maxCount)))
                             }
                             .frame(height: 10)

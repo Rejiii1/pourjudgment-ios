@@ -4,12 +4,22 @@ import UIKit
 /// Charred oak and amber: cream text on a dark barrel by night, ink on parchment
 /// by day. Every token has a dark-mode twin.
 enum Theme {
-    static let ink = Color(light: 0x23170F, dark: 0xF3E8D8)
-    static let paper = Color(light: 0xF8F2E8, dark: 0x120D09)
-    static let card = Color(light: 0xFFFDF9, dark: 0x1F1711)
-    static let raised = Color(light: 0xF1E7D8, dark: 0x2A2017)
-    static let line = Color(light: 0xE4D6C2, dark: 0x3A2D21)
-    static let muted = Color(light: 0x7D6B5A, dark: 0xB09C86)
+    static let ink = Color(light: 0x22150C, dark: 0xF5EADB)
+    static let paper = Color(light: 0xF4EADB, dark: 0x0D0805)
+    static let card = Color(light: 0xFFFBF4, dark: 0x1C130C)
+    /// Top edge of a card: a touch lighter, as if lit from above.
+    static let cardTop = Color(light: 0xFFFFFF, dark: 0x2A1C11)
+    static let raised = Color(light: 0xEFE2CF, dark: 0x2B1D12)
+    static let line = Color(light: 0xE2D2BA, dark: 0x382819)
+    static let muted = Color(light: 0x7A6551, dark: 0xB49E85)
+    /// Brass: labels, rules, small caps.
+    static let brass = Color(light: 0x9C6B23, dark: 0xD6AC5E)
+    /// The rim of a card, catching the light.
+    static let rim = Color(light: 0xEED9B6, dark: 0x6A4E2E)
+    static let glow = Color(light: 0xFBE3BC, dark: 0x4A2A12)
+    static let floor = Color(light: 0xE9D9C1, dark: 0x050302)
+    static let grain = Color(light: 0x6B4423, dark: 0xF3D9B1)
+    static let shadow = Color(light: 0x5B3A1A, dark: 0x000000)
     static let amber = Color(light: 0xB35F17, dark: 0xE89A45)
     static let copper = Color(light: 0x8C3F12, dark: 0xF0B26B)
     static let green = Color(light: 0x2F7D4F, dark: 0x6BC48F)
@@ -62,6 +72,18 @@ extension Color {
         })
     }
 
+    /// Blend toward another color, 0 (this) to 1 (other).
+    func mix(_ other: Color, _ t: Double) -> Color {
+        let a = UIColor(self), b = UIColor(other)
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        a.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        b.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        let t = CGFloat(t)
+        return Color(.sRGB, red: Double(r1 + (r2 - r1) * t), green: Double(g1 + (g2 - g1) * t),
+                     blue: Double(b1 + (b2 - b1) * t), opacity: Double(a1 + (a2 - a1) * t))
+    }
+
     init(hexString: String?, fallback: Color = Theme.amber) {
         let s = (hexString ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "# "))
         if s.count == 6, let v = UInt32(s, radix: 16) { self.init(hex: v) } else { self = fallback }
@@ -79,11 +101,17 @@ struct CardBackground: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(fill)
-                    .shadow(color: Color.black.opacity(0.08), radius: 10, y: 4)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(LinearGradient(colors: [fill == Theme.card ? Theme.cardTop : fill, fill],
+                                         startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)))
+                    .shadow(color: Theme.shadow.opacity(0.16), radius: 18, y: 10)
+                    .shadow(color: Theme.shadow.opacity(0.10), radius: 2, y: 1)
             )
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [Theme.rim, Theme.line.opacity(0.6)], startPoint: .top, endPoint: .bottom),
+                                  lineWidth: 1)
+            )
     }
 }
 
@@ -112,23 +140,23 @@ extension View {
 
     /// Screen background used under every scroll view.
     func paperBackground() -> some View {
-        background(Theme.paper.ignoresSafeArea())
+        background(Backdrop())
     }
 }
 
 /// Small uppercase label above a card or section.
 struct Eyebrow: View {
     let text: String
-    var color: Color = Theme.muted
-    init(_ text: String, color: Color = Theme.muted) {
+    var color: Color = Theme.brass
+    init(_ text: String, color: Color = Theme.brass) {
         self.text = text
         self.color = color
     }
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 11, weight: .bold))
-            .tracking(1.4)
+            .font(.system(size: 11, weight: .heavy))
+            .tracking(2)
             .foregroundStyle(color)
     }
 }
@@ -168,9 +196,16 @@ struct Chip: View {
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, 14)
             .frame(minHeight: 38)
-            .background(selected ? Theme.amber : Theme.card, in: Capsule())
-            .overlay(Capsule().stroke(selected ? Theme.amber : Theme.line, lineWidth: 1))
-            .foregroundStyle(selected ? Color.white : Theme.ink)
+            .background {
+                if selected {
+                    Capsule().fill(Foil.amber).shadow(color: Theme.amber.opacity(0.35), radius: 8, y: 4)
+                } else {
+                    Capsule().fill(Theme.card)
+                }
+            }
+            .overlay(Capsule().strokeBorder(selected ? Color.white.opacity(0.3) : Theme.line, lineWidth: 1))
+            .foregroundStyle(selected ? Color(hex: 0xFFF7EA) : Theme.ink)
+            .animation(.snappy(duration: 0.2), value: selected)
         }
         .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -192,54 +227,46 @@ struct PrimaryButtonStyle: ButtonStyle {
     var tint: Color = Theme.amber
 
     func makeBody(configuration: Configuration) -> some View {
-        styled(configuration)
-            .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: configuration.isPressed) { _, pressed in pressed }
-    }
-
-    @ViewBuilder
-    private func styled(_ configuration: Configuration) -> some View {
-        let label = configuration.label
-            .font(.body.weight(.semibold))
+        let pressed = configuration.isPressed
+        return configuration.label
+            .font(.system(size: 17, weight: .semibold))
+            .tracking(0.3)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .foregroundStyle(.white)
+            .padding(.vertical, 17)
+            .foregroundStyle(Color(hex: 0xFFF7EA))
+            .background {
+                Capsule()
+                    .fill(LinearGradient(colors: [tint.mix(.white, 0.18), tint, tint.mix(.black, 0.28)],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.02)],
+                                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                    .shadow(color: tint.opacity(enabled ? 0.45 : 0), radius: pressed ? 6 : 16, y: pressed ? 3 : 9)
+            }
+            .opacity(enabled ? 1 : 0.45)
             .contentShape(Capsule())
-        // Glass is decoration only: interactive glass inside a button label can take the
-        // touch on device, and without a content shape only the text itself is tappable.
-        if #available(iOS 26.0, *) {
-            label
-                .glassEffect(.regular.tint(tint.opacity(enabled ? 1 : 0.45)), in: .capsule)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.snappy(duration: 0.14), value: configuration.isPressed)
-        } else {
-            label
-                .background(tint.opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.45), in: Capsule())
-                .scaleEffect(configuration.isPressed ? 0.98 : 1)
-        }
+            .scaleEffect(pressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.16), value: pressed)
+            .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: pressed) { _, p in p }
     }
 }
 
 struct OutlineButtonStyle: ButtonStyle {
     var tint: Color = Theme.ink
 
-    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        let label = configuration.label
+        let pressed = configuration.isPressed
+        return configuration.label
             .font(.body.weight(.medium))
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 48)
+            .frame(minHeight: 50)
             .foregroundStyle(tint)
+            .background(Capsule().fill(pressed ? Theme.raised : Theme.card))
+            .overlay(Capsule().strokeBorder(LinearGradient(colors: [Theme.rim, Theme.line], startPoint: .top, endPoint: .bottom),
+                                            lineWidth: 1))
             .contentShape(Capsule())
-        if #available(iOS 26.0, *) {
-            label
-                .glassEffect(.regular, in: .capsule)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.snappy(duration: 0.14), value: configuration.isPressed)
-        } else {
-            label
-                .background(configuration.isPressed ? Theme.line.opacity(0.4) : Theme.card, in: Capsule())
-                .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
-        }
+            .scaleEffect(pressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.16), value: pressed)
+            .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: pressed) { _, p in p }
     }
 }
 
@@ -293,46 +320,25 @@ struct TasterBadge: View {
             .font(.system(size: size * 0.45, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(Color(hexString: colorHex), in: Circle())
-            .overlay(Circle().stroke(Color.white.opacity(0.25), lineWidth: 1))
+            .background(
+                Circle().fill(LinearGradient(colors: [Color(hexString: colorHex).mix(.white, 0.18), Color(hexString: colorHex).mix(.black, 0.15)],
+                                             startPoint: .top, endPoint: .bottom))
+            )
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
+            .shadow(color: Color(hexString: colorHex).opacity(0.35), radius: size * 0.12, y: size * 0.06)
             .accessibilityHidden(true)
     }
 }
 
-/// Glencairn glass drawn in code: the brand mark, used on empty states.
+/// The brand mark: a Glencairn with a pour in it.
 struct GlassMark: View {
     var size: CGFloat = 56
     var fill: Double = 0.45
 
     var body: some View {
-        Canvas { ctx, s in
-            let w = s.width, h = s.height
-            var glass = Path()
-            glass.move(to: CGPoint(x: w * 0.36, y: h * 0.06))
-            glass.addLine(to: CGPoint(x: w * 0.64, y: h * 0.06))
-            glass.addCurve(to: CGPoint(x: w * 0.6, y: h * 0.72), control1: CGPoint(x: w * 0.62, y: h * 0.3),
-                           control2: CGPoint(x: w * 0.88, y: h * 0.55))
-            glass.addLine(to: CGPoint(x: w * 0.56, y: h * 0.86))
-            glass.addLine(to: CGPoint(x: w * 0.7, y: h * 0.9))
-            glass.addLine(to: CGPoint(x: w * 0.7, y: h * 0.95))
-            glass.addLine(to: CGPoint(x: w * 0.3, y: h * 0.95))
-            glass.addLine(to: CGPoint(x: w * 0.3, y: h * 0.9))
-            glass.addLine(to: CGPoint(x: w * 0.44, y: h * 0.86))
-            glass.addLine(to: CGPoint(x: w * 0.4, y: h * 0.72))
-            glass.addCurve(to: CGPoint(x: w * 0.36, y: h * 0.06), control1: CGPoint(x: w * 0.12, y: h * 0.55),
-                           control2: CGPoint(x: w * 0.38, y: h * 0.3))
-            glass.closeSubpath()
-            let top = h * (0.72 - 0.4 * fill)
-            ctx.drawLayer { layer in
-                layer.clip(to: glass)
-                layer.fill(Path(CGRect(x: 0, y: top, width: w, height: h * 0.72 - top + 1)),
-                           with: .linearGradient(Gradient(colors: [Color(hex: 0xF0A54A), Color(hex: 0x9A4A10)]),
-                                                 startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: h * 0.72)))
-            }
-            ctx.stroke(glass, with: .color(Theme.ink.opacity(0.85)), lineWidth: max(1.5, w * 0.035))
-        }
-        .frame(width: size * 0.8, height: size)
-        .accessibilityHidden(true)
+        PourGlass(fill: fill, tone: Whiskey.tone(0.5))
+            .frame(height: size)
+            .accessibilityHidden(true)
     }
 }
 

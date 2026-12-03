@@ -13,8 +13,20 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    ZStack {
+                        Rays(color: Theme.gold).frame(width: 460, height: 460)
+                        HStack(alignment: .bottom, spacing: 6) {
+                            ForEach(0..<5, id: \.self) { i in
+                                PourGlass(fill: 0.5, tone: Whiskey.tone(Double(i) / 4), animated: i == 2)
+                                    .frame(height: i == 2 ? 96 : 66)
+                            }
+                        }
+                        .shadow(color: Theme.amber.opacity(0.4), radius: 20, y: 8)
+                    }
+                    .frame(maxWidth: .infinity).frame(height: 130)
+                    .clipped()
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Bigger table?").font(Theme.display(30)).foregroundStyle(Theme.ink)
+                        Text("Pull up more chairs").font(Theme.display(32, .black)).foregroundStyle(Theme.ink)
                         Text("Pour Judgment is free for tastings of up to \(TastingStore.freeTasters). Only the host pays, once. Everyone you invite gets the app free. No subscription.")
                             .font(.subheadline).foregroundStyle(Theme.muted)
                     }
@@ -75,7 +87,11 @@ struct PaywallView: View {
     private func tier(title: String, price: String, detail: String, symbol: String, state: TierState,
                       action: (() -> Void)?) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(Theme.amber).frame(width: 30)
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Color(hex: 0xFFF7EA))
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(state == .buy ? AnyShapeStyle(Foil.amber) : AnyShapeStyle(Theme.muted.opacity(0.5))))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.3), lineWidth: 1))
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(Theme.display(19)).foregroundStyle(Theme.ink)
                 Text(detail).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
@@ -89,11 +105,18 @@ struct PaywallView: View {
             case .info:
                 Text(price).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
             case .buy:
-                Button(price) { action?() }
-                    .font(.subheadline.weight(.bold))
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.amber)
-                    .disabled(purchases.busy)
+                Button { action?() } label: {
+                    Text(price)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(Color(hex: 0x2A1A0C))
+                        .padding(.horizontal, 16).frame(minHeight: 40)
+                        .background(Capsule().fill(Foil.gold))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.5), lineWidth: 1))
+                        .shadow(color: Theme.gold.opacity(0.45), radius: 8, y: 3)
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .disabled(purchases.busy)
             }
         }
         .card()

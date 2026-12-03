@@ -37,7 +37,7 @@ struct NewTastingView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Eyebrow("Start from")
+                        Ornament("Start from")
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
                                 FlightCard(title: "Blank", blurb: "Pick the pours yourself.", count: nil, selected: flightID == nil) {
@@ -74,7 +74,7 @@ struct NewTastingView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 14) {
-                        Eyebrow("How it plays")
+                        Ornament("How it plays")
                         Toggle(isOn: $draft.blind) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Blind tasting").font(.body.weight(.medium))
@@ -169,10 +169,16 @@ struct FlightCard: View {
                 Text(count.map { Format.plural($0, "pour") } ?? "Your call")
                     .font(.caption).foregroundStyle(selected ? Color.white.opacity(0.85) : Theme.muted)
             }
-            .padding(12)
-            .frame(width: 140, height: 92, alignment: .topLeading)
-            .background(selected ? Theme.amber : Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(selected ? Theme.amber : Theme.line, lineWidth: 1))
+            .padding(14)
+            .frame(width: 150, height: 104, alignment: .topLeading)
+            .background {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(selected ? AnyShapeStyle(Foil.amber) : AnyShapeStyle(Theme.card))
+                    .shadow(color: selected ? Theme.amber.opacity(0.4) : Theme.shadow.opacity(0.1), radius: selected ? 12 : 8, y: 5)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(selected ? Color.white.opacity(0.35) : Theme.rim, lineWidth: 1))
+            .animation(.snappy(duration: 0.2), value: selected)
         }
         .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
