@@ -114,7 +114,6 @@ struct RevealShow: View {
                     VStack(spacing: 6) {
                         PourGlass(fill: 0.55, tone: Whiskey.blind, animated: true, outline: Color.white.opacity(0.6))
                             .frame(height: 110)
-                        .background { if s.place == 1 { Rays().frame(width: 360, height: 360) } }
                         Text("POUR").font(.system(size: 12, weight: .heavy)).tracking(3).foregroundStyle(dim)
                         Text(pour.map { TastingStore.letter(of: $0) } ?? "?").font(Theme.display(72, .black)).foregroundStyle(Foil.amber)
                     }
@@ -124,6 +123,9 @@ struct RevealShow: View {
                 cardFace {
                     VStack(spacing: 10) {
                         ZStack {
+                            if s.place == 1 {
+                                Rays().frame(width: 360, height: 360).frame(width: 0, height: 0)
+                            }
                             PourGlass(fill: 0.62, tone: pour?.tone(hidden: false) ?? Whiskey.blind, animated: flipped,
                                       outline: Color.white.opacity(0.7))
                                 .frame(height: 96)
