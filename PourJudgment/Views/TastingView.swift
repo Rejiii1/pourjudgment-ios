@@ -405,7 +405,7 @@ struct TableStrip: View {
                 Eyebrow("At the table · \(TastingStore.capacityLabel(ctx.tasting))")
                 Spacer()
                 if let onManage {
-                    Button("Manage", action: onManage).font(.caption.weight(.semibold))
+                    Button(action: onManage) { Text("Manage").hitTarget() }.font(.caption.weight(.semibold))
                 }
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -449,7 +449,7 @@ struct LineupSection: View {
                 Eyebrow("The lineup")
                 Spacer()
                 if ctx.isHost {
-                    Button("Edit", action: onEdit).font(.caption.weight(.semibold)).accessibilityIdentifier("editLineup")
+                    Button(action: onEdit) { Text("Edit").hitTarget() }.font(.caption.weight(.semibold)).accessibilityIdentifier("editLineup")
                 }
             }
             if ctx.pours.isEmpty {

@@ -237,7 +237,7 @@ struct ScorePad: View {
                 Eyebrow(ctx.phoneTasters.count > 1 ? "\(taster.displayName)'s score" : "Your score")
                 Spacer()
                 if saved > 0 && dragging == nil {
-                    Button("Clear") { commit(0) }
+                    Button { commit(0) } label: { Text("Clear").hitTarget() }
                         .font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
                         .buttonStyle(.plain)
                 }
@@ -271,6 +271,8 @@ struct ScorePad: View {
                             .rotationEffect(.degrees(showScale ? 180 : 0))
                     }
                     .foregroundStyle(Theme.amber)
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 if showScale { ScaleLegend(current: shown) }

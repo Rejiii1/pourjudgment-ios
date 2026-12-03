@@ -102,6 +102,14 @@ extension View {
             .foregroundStyle(Theme.ink)
     }
 
+    /// For a small text button's label: a touch area of at least 44 points, all of it tappable.
+    func hitTarget() -> some View {
+        padding(.vertical, 12).padding(.leading, 12)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .padding(.vertical, -10)
+    }
+
     /// Screen background used under every scroll view.
     func paperBackground() -> some View {
         background(Theme.paper.ignoresSafeArea())
@@ -172,6 +180,7 @@ struct Chip: View {
 struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: configuration.isPressed) { _, pressed in pressed }
@@ -194,8 +203,14 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .foregroundStyle(.white)
+            .contentShape(Capsule())
+        // Glass is decoration only: interactive glass inside a button label can take the
+        // touch on device, and without a content shape only the text itself is tappable.
         if #available(iOS 26.0, *) {
-            label.glassEffect(.regular.tint(tint.opacity(enabled ? 1 : 0.45)).interactive(), in: .capsule)
+            label
+                .glassEffect(.regular.tint(tint.opacity(enabled ? 1 : 0.45)), in: .capsule)
+                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .animation(.snappy(duration: 0.14), value: configuration.isPressed)
         } else {
             label
                 .background(tint.opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.45), in: Capsule())
@@ -214,8 +229,12 @@ struct OutlineButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
             .foregroundStyle(tint)
+            .contentShape(Capsule())
         if #available(iOS 26.0, *) {
-            label.glassEffect(.regular.interactive(), in: .capsule)
+            label
+                .glassEffect(.regular, in: .capsule)
+                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .animation(.snappy(duration: 0.14), value: configuration.isPressed)
         } else {
             label
                 .background(configuration.isPressed ? Theme.line.opacity(0.4) : Theme.card, in: Capsule())
