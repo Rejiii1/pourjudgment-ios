@@ -92,14 +92,9 @@ struct TastingRow: View {
             }
             .frame(width: 48)
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Text(tasting.displayTitle).font(Theme.display(19, .semibold)).foregroundStyle(Theme.ink)
-                        .multilineTextAlignment(.leading)
-                    if tasting.blind {
-                        Image(systemName: "eye.slash.fill").font(.caption).foregroundStyle(Theme.muted)
-                            .accessibilityLabel("Blind")
-                    }
-                }
+                Text(tasting.displayTitle).font(Theme.display(19, .semibold)).foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle(pours: pours.count)).font(.caption).foregroundStyle(Theme.muted)
                 HStack(spacing: -6) {
                     ForEach(tasters.prefix(7)) { t in
@@ -119,6 +114,7 @@ struct TastingRow: View {
 
     private func subtitle(pours: Int) -> String {
         var parts = [Format.plural(pours, "pour")]
+        if tasting.blind { parts.insert("Blind", at: 0) }
         if persistence.isInSharedStore(tasting) { parts.append("Invited") }
         if !(tasting.place ?? "").isEmpty { parts.append(tasting.place!) }
         return parts.joined(separator: " · ")

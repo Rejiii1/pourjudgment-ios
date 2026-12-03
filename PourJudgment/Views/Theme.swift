@@ -173,7 +173,8 @@ struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: configuration.isPressed) { _, pressed in pressed }
     }
 }
 
@@ -181,8 +182,13 @@ struct PrimaryButtonStyle: ButtonStyle {
     var enabled = true
     var tint: Color = Theme.amber
 
-    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
+        styled(configuration)
+            .sensoryFeedback(.impact(weight: .medium, intensity: 0.7), trigger: configuration.isPressed) { _, pressed in pressed }
+    }
+
+    @ViewBuilder
+    private func styled(_ configuration: Configuration) -> some View {
         let label = configuration.label
             .font(.body.weight(.semibold))
             .frame(maxWidth: .infinity)
