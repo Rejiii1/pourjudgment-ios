@@ -20,6 +20,8 @@ struct TastingView: View {
     @State private var confirmReveal = false
     @State private var confirmDelete = false
     @State private var lastRevealed: Set<String> = []
+    /// Pass-the-phone: the guest the phone is being handed to, behind a cover until they tap in.
+    @State private var handoff: Taster?
 
     enum Sheet: String, Identifiable {
         case lineup, table, settings, paywall
@@ -43,7 +45,9 @@ struct TastingView: View {
                     JoinCard(tasting: tasting, onPaywall: { sheet = .paywall })
                 }
                 if ctx.phoneTasters.count > 1 && tasting.stage != .revealed {
-                    ScoringAsPicker(ctx: ctx, actingKey: $actingKey)
+                    ScoringAsPicker(ctx: ctx, onPick: { t in
+                        if t.key != ctx.acting?.key { handoff = t }
+                    })
                 }
                 TableStrip(ctx: ctx, onManage: ctx.isHost ? { sheet = .table } : nil)
 
@@ -86,6 +90,12 @@ struct TastingView: View {
             case .table: TableEditor(tasting: tasting, onPaywall: { sheet = .paywall }).environmentObject(nav)
             case .settings: TastingSettings(tasting: tasting).environmentObject(nav)
             case .paywall: PaywallView(tasting: tasting).environmentObject(nav)
+            }
+        }
+        .fullScreenCover(item: $handoff) { t in
+            HandoffCover(taster: t) {
+                actingKey = t.key
+                handoff = nil
             }
         }
         .fullScreenCover(isPresented: $showReveal) {
@@ -379,7 +389,7 @@ struct JoinCard: View {
 /// Pass-the-phone: pick who's scoring on this phone right now.
 struct ScoringAsPicker: View {
     let ctx: TastingContext
-    @Binding var actingKey: String?
+    let onPick: (Taster) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -389,7 +399,7 @@ struct ScoringAsPicker: View {
                     ForEach(ctx.phoneTasters) { t in
                         let on = ctx.acting == t
                         Button {
-                            withAnimation(.snappy) { actingKey = t.key }
+                            onPick(t)
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         } label: {
                             HStack(spacing: 6) {
@@ -406,7 +416,7 @@ struct ScoringAsPicker: View {
                     }
                 }
             }
-            Text("Hand the phone over and tap their name. Other people's scores stay hidden either way.")
+            Text("Tap the next person's name, then hand the phone over. Their screen opens when they tap in.")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
     }
@@ -449,6 +459,41 @@ struct TableStrip: View {
                 }
             }
         }
+    }
+}
+
+/// Covers the screen while the phone changes hands, so the next guest never sees
+/// the last person's scores and notes. Only they tap in.
+struct HandoffCover: View {
+    let taster: Taster
+    let onReady: () -> Void
+
+    var body: some View {
+        VStack(spacing: 22) {
+            Spacer()
+            Text("PASS THE PHONE").font(.system(size: 12, weight: .heavy)).tracking(3).foregroundStyle(Foil.gold)
+            TasterBadge(taster, size: 110)
+                .shadow(color: Theme.amber.opacity(0.45), radius: 24)
+            Text("Hand it to \(taster.displayName)")
+                .font(Theme.display(34, .black)).foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+            Text("The last scores stay hidden until \(taster.displayName) taps in.")
+                .font(.subheadline).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+            Spacer()
+            Button(action: {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                onReady()
+            }) {
+                Text("I'm \(taster.displayName). Let's taste")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("handoffReady")
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .paperBackground()
+        .preferredColorScheme(.dark)
     }
 }
 
