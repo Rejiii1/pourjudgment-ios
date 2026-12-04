@@ -22,6 +22,9 @@ final class Purchases: ObservableObject {
     @Published var message: String?
 
     private var updates: Task<Void, Never>?
+    /// Transactions already counted. At launch an unfinished one can arrive through both
+    /// Transaction.updates and Transaction.unfinished, and a pass must only count once.
+    private var handled: Set<UInt64> = []
     private let defaults = UserDefaults.standard
 
     private init() {
@@ -86,7 +89,7 @@ final class Purchases: ObservableObject {
         defer { busy = false }
         try? await AppStore.sync()
         await refresh()
-        message = hasParty ? "Purchases restored." : "No purchases to restore on this Apple Account."
+        message = hasParty || unusedPasses > 0 ? "Purchases restored." : "No purchases to restore on this Apple Account."
     }
 
     private func buy(_ id: String, applyTo target: (Tasting, Persistence)?) async {
@@ -115,6 +118,7 @@ final class Purchases: ObservableObject {
         case ID.party:
             setParty(t.revocationDate == nil)
         case ID.bigEvent:
+            guard t.revocationDate == nil, handled.insert(t.id).inserted else { break }
             setPasses(unusedPasses + 1)
             if let target { usePass(on: target.0, persistence: target.1) }
         default: break

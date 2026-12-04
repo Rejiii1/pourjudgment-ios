@@ -87,13 +87,17 @@ enum TastingStore {
         return t
     }
 
-    /// Puts my current photo on every taster that is me, in every tasting I can edit.
-    static func applyMyPhoto(_ photo: Data?, memberID: String, persistence: Persistence) {
+    /// Puts my current name, color and photo on every taster that is me, in every
+    /// tasting I can edit, so a change in Settings shows everywhere.
+    static func applyMe(name: String, colorHex: String, photo: Data?, memberID: String, persistence: Persistence) {
         let r = NSFetchRequest<Taster>(entityName: "Taster")
         r.predicate = NSPredicate(format: "memberID == %@", memberID)
-        for t in (try? persistence.context.fetch(r)) ?? [] where t.photo != photo {
+        let n = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Limits.name))
+        for t in (try? persistence.context.fetch(r)) ?? [] {
             if let tasting = t.tasting, !persistence.canEdit(tasting) { continue }
-            t.photo = photo
+            if !n.isEmpty && t.name != n { t.name = n }
+            if t.colorHex != colorHex { t.colorHex = colorHex }
+            if t.photo != photo { t.photo = photo }
         }
         save(persistence.context)
     }
@@ -306,7 +310,7 @@ enum TastingStore {
         return s
     }
 
-    /// Change one thing about a score. Scores lock once the pour reveals; notes don't.
+    /// Change one thing about a score, creating it if needed.
     static func edit(_ taster: Taster, _ pour: Pour, persistence: Persistence, _ change: (Score) -> Void) {
         let s = scoreOrNew(of: taster, for: pour, persistence: persistence)
         change(s)
@@ -333,7 +337,7 @@ enum TastingStore {
         let pours = tasting.sortedPours
         let pourFacts = pours.enumerated().map { i, p in
             PourFact(id: p.key, index: i, name: p.name ?? "", bottleID: p.bottleID ?? "", proof: p.proofValue,
-                     price: p.price, override: RevealOverride(rawValue: Int(p.revealOverride)) ?? .auto)
+                     price: p.price, override: RevealOverride(rawValue: Int(p.revealOverride)) ?? .auto, fullName: p.displayName)
         }
         let tasters = tasting.sortedTasters
         let tasterFacts = tasters.map {

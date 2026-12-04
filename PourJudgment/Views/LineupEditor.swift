@@ -10,6 +10,8 @@ struct LineupEditor: View {
     @State private var picking = false
     @State private var addingCustom = false
     @State private var editing: Pour?
+    /// A blank pour just added: Cancel in its editor takes it back out.
+    @State private var newBlank: NSManagedObjectID?
 
     var body: some View {
         let _ = nav.revision
@@ -54,6 +56,7 @@ struct LineupEditor: View {
                     Button { addingCustom = true } label: { Label("Add a bottle that's not listed", systemImage: "plus.square.on.square") }
                     Button {
                         let p = TastingStore.addPour(nil, to: tasting, persistence: persistence)
+                        newBlank = p.objectID
                         editing = p
                     } label: { Label("Add a blank pour", systemImage: "questionmark.square.dashed") }
                 }
@@ -76,7 +79,11 @@ struct LineupEditor: View {
                     TastingStore.addPour(cb.asBottle, to: tasting, persistence: persistence)
                 }
             }
-            .sheet(item: $editing) { p in PourEditor(pour: p) }
+            .sheet(item: $editing, onDismiss: { newBlank = nil }) { p in
+                PourEditor(pour: p, onCancel: p.objectID == newBlank ? {
+                    if (p.scores ?? []).isEmpty { TastingStore.delete(p, context: persistence.context) }
+                } : nil)
+            }
         }
     }
 }
@@ -86,6 +93,7 @@ struct PourEditor: View {
     @Environment(\.persistence) private var persistence
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var pour: Pour
+    var onCancel: (() -> Void)? = nil
     @State private var b = Bottle(id: "", name: "", producer: "", style: "Bourbon", proof: 0, proofVaries: false, age: nil,
                                   mashBill: "", price: 0, availability: "", state: "", nose: "", palate: "", finish: "", about: "")
 
@@ -95,7 +103,7 @@ struct PourEditor: View {
                 .navigationTitle(pour.displayName)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onCancel?(); dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") {
                             b.id = pour.bottleID ?? ""
@@ -160,11 +168,37 @@ struct BottleForm: View {
         HStack {
             Text(label)
             Spacer()
-            TextField(placeholder, value: value, format: .number.precision(.fractionLength(0...1)))
-                .keyboardType(.decimalPad)
+            NumberField(placeholder: placeholder, value: value)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 120)
         }
+    }
+}
+
+/// A decimal field that updates its value on every keystroke, so tapping Save while
+/// it still has focus keeps what was typed. Empty means 0, and 0 shows as empty.
+struct NumberField: View {
+    let placeholder: String
+    @Binding var value: Double
+    @State private var text = ""
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .keyboardType(.decimalPad)
+            .onAppear { text = NumberField.format(value) }
+            .onChange(of: text) { _, t in
+                let v = Double(t.replacingOccurrences(of: ",", with: ".")) ?? 0
+                if v != value { value = v }
+            }
+            .onChange(of: value) { _, v in
+                let typed = Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0
+                if typed != v { text = NumberField.format(v) }
+            }
+    }
+
+    static func format(_ v: Double) -> String {
+        guard v > 0 else { return "" }
+        return v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v)
     }
 }
 

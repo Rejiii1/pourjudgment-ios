@@ -10,6 +10,8 @@ struct SettingsView: View {
     @State private var paywall = false
     @State private var confirmErase = false
     @State private var photoItem: PhotosPickerItem?
+    /// Name and color as last pushed to my tasters (nil until the screen first settles).
+    @State private var applied: String?
 
     static let siteURL = URL(string: "https://rejiii1.github.io/pourjudgment-ios/")!
 
@@ -108,6 +110,15 @@ struct SettingsView: View {
                 photoItem = nil
             }
         }
+        .task(id: identity.displayName + identity.colorHex) {
+            // A moment after typing stops, so every keystroke isn't an iCloud upload.
+            try? await Task.sleep(for: .milliseconds(800))
+            let key = identity.displayName + identity.colorHex
+            guard !Task.isCancelled, let applied, applied != key else { return }
+            self.applied = key
+            applyMe()
+        }
+        .onAppear { if applied == nil { applied = identity.displayName + identity.colorHex } }
         .sheet(isPresented: $paywall) { PaywallView(tasting: nil).environmentObject(nav) }
         .alert("Erase your data?", isPresented: $confirmErase) {
             Button("Erase", role: .destructive) {
@@ -125,7 +136,12 @@ struct SettingsView: View {
 extension SettingsView {
     fileprivate func setPhoto(_ data: Data?) {
         identity.photo = data
-        TastingStore.applyMyPhoto(data, memberID: identity.userID, persistence: persistence)
+        applyMe()
+    }
+
+    fileprivate func applyMe() {
+        TastingStore.applyMe(name: identity.displayName, colorHex: identity.colorHex, photo: identity.photo,
+                             memberID: identity.userID, persistence: persistence)
     }
 }
 

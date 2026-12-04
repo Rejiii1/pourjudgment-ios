@@ -117,6 +117,16 @@ final class ResultsTests: XCTestCase {
         XCTAssertEqual(pts("", 90), 0)
     }
 
+    func testGuessingABatchFromTheLineup() {
+        let c = PourFact(id: "c", index: 0, name: "Sample Stagg", bottleID: "sample-stagg", proof: 130, fullName: "Sample Stagg 23C")
+        func pts(_ guess: String) -> Int {
+            TableFacts.guessPoints(ScoreFact(tasterID: "a", pourID: "c", value: 6, guess: guess), pour: c)
+        }
+        XCTAssertEqual(pts("Sample Stagg 23C"), 3, "the lineup menu picks the name with its batch")
+        XCTAssertEqual(pts("sample stagg"), 3, "typing the plain name still counts")
+        XCTAssertEqual(pts("Sample Stagg 23D"), 0, "the wrong batch doesn't")
+    }
+
     func testGuessBoardOnlyCountsRevealedPours() {
         let p = pours(2)
         var scores = [ScoreFact(tasterID: "a", pourID: "p0", value: 3, guess: "Bottle 0", guessProof: 90),

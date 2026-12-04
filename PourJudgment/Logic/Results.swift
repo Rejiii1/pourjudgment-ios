@@ -17,6 +17,8 @@ struct PourFact: Hashable {
     var proof: Double? = nil
     var price: Int? = nil
     var override: RevealOverride = .auto
+    /// The name with its batch ("Stagg 23C"), as the lineup menu shows it.
+    var fullName: String = ""
 }
 
 struct TasterFact: Hashable {
@@ -175,10 +177,13 @@ struct TableFacts {
     // MARK: Guessing game (blind)
 
     /// 3 points for naming the bottle, 2 for proof within 2, 1 for proof within 5.
+    /// A batched pour counts its plain name or its name with the batch; naming the
+    /// right bottle but the wrong batch earns nothing.
     static func guessPoints(_ score: ScoreFact, pour: PourFact) -> Int {
         var pts = 0
         let g = score.guess.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if !g.isEmpty, g == pour.bottleID.lowercased() || g == pour.name.lowercased() { pts += 3 }
+        let names = [pour.bottleID, pour.name, pour.fullName].map { $0.lowercased() }.filter { !$0.isEmpty }
+        if !g.isEmpty, names.contains(g) { pts += 3 }
         if let gp = score.guessProof, gp > 0, let p = pour.proof {
             let d = abs(gp - p)
             if d <= 2 { pts += 2 } else if d <= 5 { pts += 1 }

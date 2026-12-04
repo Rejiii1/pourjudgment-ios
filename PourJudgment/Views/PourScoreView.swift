@@ -88,22 +88,37 @@ struct PourDots: View {
     @Binding var index: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Array(ctx.pours.enumerated()), id: \.element.objectID) { i, p in
-                let scored = (ctx.acting.flatMap { TastingStore.score(of: $0, for: p) }?.value ?? 0) > 0
-                let revealed = ctx.facts.isRevealed(p.key)
-                Button { withAnimation { index = i } } label: {
-                    Text(TastingStore.letter(of: p))
-                        .font(.system(size: 12, weight: .bold))
-                        .frame(width: 26, height: 26)
-                        .background(scored ? Theme.amber : Theme.card, in: Circle())
-                        .foregroundStyle(scored ? .white : Theme.muted)
-                        .overlay(Circle().stroke(revealed ? Theme.green : (i == index ? Theme.ink : Theme.line), lineWidth: revealed || i == index ? 2 : 1))
+        // Up to 30 pours: scroll the dots instead of letting them push past the nav bar.
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Array(ctx.pours.enumerated()), id: \.element.objectID) { i, p in
+                        dot(i, p).id(i)
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Pour \(TastingStore.letter(of: p))\(scored ? ", scored" : "")\(revealed ? ", revealed" : "")")
+                .padding(.horizontal, 2)
             }
+            .frame(maxWidth: 32 * 7)
+            .fixedSize(horizontal: ctx.pours.count <= 7, vertical: false)
+            .onAppear { proxy.scrollTo(index, anchor: .center) }
+            .onChange(of: index) { _, i in withAnimation { proxy.scrollTo(i, anchor: .center) } }
         }
+    }
+
+    private func dot(_ i: Int, _ p: Pour) -> some View {
+        let scored = (ctx.acting.flatMap { TastingStore.score(of: $0, for: p) }?.value ?? 0) > 0
+        let revealed = ctx.facts.isRevealed(p.key)
+        return Button { withAnimation { index = i } } label: {
+            Text(TastingStore.letter(of: p))
+                .font(.system(size: 12, weight: .bold))
+                .frame(width: 26, height: 26)
+                .background(scored ? Theme.amber : Theme.card, in: Circle())
+                .foregroundStyle(scored ? .white : Theme.muted)
+                .overlay(Circle().stroke(revealed ? Theme.green : (i == index ? Theme.ink : Theme.line), lineWidth: revealed || i == index ? 2 : 1))
+                .padding(.vertical, 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Pour \(TastingStore.letter(of: p))\(scored ? ", scored" : "")\(revealed ? ", revealed" : "")")
     }
 }
 
@@ -451,6 +466,9 @@ struct NotesEditor: View {
     /// The tags as shown. The screen owns them while it's open, so a tap shows at once
     /// even before Core Data hands the view a fresh Score.
     @State private var tags: [String] = []
+    /// What this screen last saved. The Score passed in can be a step behind, so
+    /// comparing against it could skip a save (like clearing a note back to empty).
+    @State private var lastSaved: [String]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -572,15 +590,16 @@ struct NotesEditor: View {
         comment = score?.comment ?? ""
         guessText = score?.guess ?? ""
         proofText = (score?.guessProof ?? 0) > 0 ? Format.number(score!.guessProof) : ""
+        lastSaved = textState
     }
+
+    private var textState: [String] { [nose, palate, finish, comment, guessText, proofText] }
 
     private func saveText() {
         let proof = Double(proofText.replacingOccurrences(of: ",", with: ".")) ?? 0
-        let current = (score?.nose ?? "", score?.palate ?? "", score?.finish ?? "", score?.comment ?? "", score?.guess ?? "", score?.guessProof ?? 0)
-        let next = (nose, palate, finish, comment, guessText, max(0, min(200, proof)))
-        guard current != next else { return }
-        // Nothing typed and no score yet: don't create an empty record.
-        if score == nil && [nose, palate, finish, comment, guessText].allSatisfy(\.isEmpty) && proof == 0 { return }
+        // Unchanged since the last save (or since it loaded, so an untouched pour gets no empty record).
+        guard let lastSaved, textState != lastSaved else { return }
+        self.lastSaved = textState
         TastingStore.edit(taster, pour, persistence: persistence) { s in
             s.nose = String(nose.prefix(Limits.longText))
             s.palate = String(palate.prefix(Limits.longText))
@@ -724,7 +743,8 @@ struct RevealedScoreRow: View {
                     Text(score.tagList.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.muted)
                 }
                 if showGuess, !(score.guess ?? "").isEmpty || score.guessProof > 0 {
-                    let fact = PourFact(id: pour.key, index: 0, name: pour.name ?? "", bottleID: pour.bottleID ?? "", proof: pour.proofValue)
+                    let fact = PourFact(id: pour.key, index: 0, name: pour.name ?? "", bottleID: pour.bottleID ?? "", proof: pour.proofValue,
+                                        fullName: pour.displayName)
                     let sf = ScoreFact(tasterID: "", pourID: "", value: 0, guess: score.guess ?? "", guessProof: score.guessProof > 0 ? score.guessProof : nil)
                     let pts = TableFacts.guessPoints(sf, pour: fact)
                     Text("Guessed \([score.guess ?? "", score.guessProof > 0 ? Format.proof(score.guessProof) : ""].filter { !$0.isEmpty }.joined(separator: ", ")) · \(Format.plural(pts, "pt"))")
