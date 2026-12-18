@@ -45,6 +45,22 @@ FLIGHTS = [
      ["jack-daniels-7", "george-dickel-8", "uncle-nearest-1856", "evan-williams-bib", "jack-daniels-bib"]),
     ("finished", "Finishing School", "Port casks, toasted barrels, seared staves and a sea voyage. Which finish adds something, and which one hides the bourbon?", False,
      ["makers-mark-46", "woodford-double-oaked", "elijah-craig-toasted", "angels-envy", "jefferson-ocean"]),
+    ("btac-2026", "BTAC 2026", "The whole 2026 Buffalo Trace Antique Collection, side by side: two ryes, three bourbons and the wheater. Half pours, water close.", False,
+     ["eh-taylor-bottled-in-bond-btac-2026", "eagle-rare-17-2026", "sazerac-18-2026", "william-larue-weller-2026", "thomas-h-handy-2026", "george-t-stagg-2026"]),
+    ("gts-vertical", "George T. Stagg Vertical", "Five falls of George T. Stagg, all about 15 years old. Same recipe, same age, proofs from 130 to almost 143. Can the table pick the year?", True,
+     ["george-t-stagg-2022", "george-t-stagg-2023", "george-t-stagg-2024", "george-t-stagg-2025", "george-t-stagg-2026"]),
+    ("wlw-vertical", "William Larue Weller Vertical", "The barrel-proof wheater, year after year. The 2023 runs past 133 proof, the 2026 under 122.", True,
+     ["william-larue-weller-2022", "william-larue-weller-2023", "william-larue-weller-2024", "william-larue-weller-2025", "william-larue-weller-2026"]),
+    ("handy-6-vs-12", "Handy: 6 Years vs. 12", "Thomas H. Handy was a six-year rye until 2026, when it doubled to 12+ years. Taste what six extra years do to barrel-proof rye.", True,
+     ["thomas-h-handy-2023", "thomas-h-handy-2024", "thomas-h-handy-2025", "thomas-h-handy-2026"]),
+    ("stagg-2026", "Stagg: Every 2026 Batch", "All six 2026 batches of Stagg, 26A to 26F. Same mash, same idea, every batch its own. Find the table's favorite.", True,
+     ["stagg-26a", "stagg-26b", "stagg-26c", "stagg-26d", "stagg-26e", "stagg-26f"]),
+    ("stagg-hits-misses", "Stagg: Hits and Misses", "Batches the internet loved and one it didn't. Pour blind and see if the table agrees: Jr 12, 18, 25A, 26B and the infamous 24C.", True,
+     ["stagg-jr-12", "stagg-18", "stagg-25a", "stagg-26b", "stagg-24c"]),
+    ("four-roses-le", "Four Roses Limited Edition Vertical", "Five falls of the Limited Edition Small Batch, each its own blend of old Four Roses recipes. Check the recipes after the reveal.", True,
+     ["four-roses-le-small-batch-2022", "four-roses-le-small-batch-2023", "four-roses-le-small-batch-2024", "four-roses-le-small-batch-2025", "four-roses-le-small-batch-2026"]),
+    ("ecbp-abc", "Elijah Craig Barrel Proof: A, B, C", "Three batches a year, January, May and September. The 2025 set plus C923, the oldest batch, and A126.", True,
+     ["elijah-craig-barrel-proof-a125", "elijah-craig-barrel-proof-b525", "elijah-craig-barrel-proof-c925", "elijah-craig-barrel-proof-c923", "elijah-craig-barrel-proof-a126"]),
 ]
 known = set(ids)
 flights = []
